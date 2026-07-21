@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>运营排查工具</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vant@2.12/lib/index.css">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e4e9f2;
+      --blue: #246bfe;
+      --blue-soft: #eef4ff;
+      --green: #0f9f6e;
+      --green-soft: #eaf8f1;
+      --red: #d92d20;
+      --red-soft: #fff0ee;
+      --amber: #b7791f;
+      --amber-soft: #fff7e8;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 8px 12px 22px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .top {
+      background: linear-gradient(135deg, #eaf2ff 0%, #ffffff 68%);
+      border: 1px solid #d7e4ff;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(36, 107, 254, 0.10);
+      padding: 10px 12px;
+      margin-bottom: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--blue);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: visible;
+      margin-bottom: 8px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .section-body {
+      padding: 11px 12px 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill.blue { color: var(--blue); background: var(--blue-soft); border-color: #cad9ff; }
+    .pill.green { color: var(--green); background: var(--green-soft); border-color: #c7ead8; }
+    .pill.red { color: var(--red); background: var(--red-soft); border-color: #ffd0cc; }
+    .pill.amber { color: var(--amber); background: var(--amber-soft); border-color: #ffe0a3; }
+    .pill.gray { color: #475467; background: #f2f4f7; border-color: #e4e7ec; }
+
+    .mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 0 0 10px;
+      padding: 3px;
+      background: #eef2f7;
+      border-radius: 10px;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: #344054;
+      border-radius: 8px;
+      min-height: 34px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .mode-btn.active {
+      color: var(--blue);
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .mode-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      bottom: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .field {
+      position: relative;
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      color: #344054;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 12px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(36, 107, 254, 0.12);
+    }
+
+    input[readonly] {
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .field.error input {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.10);
+    }
+
+    #issueField.error #issueTimeInput {
+      border-color: #cbd5e1;
+      box-shadow: none;
+    }
+
+    .field-error {
+      display: none;
+      color: var(--red);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .field.error .field-error {
+      display: block;
+    }
+
+    .option {
+      padding: 11px 12px;
+      border-bottom: 1px solid #edf1f7;
+      cursor: pointer;
+    }
+
+    .option:last-child {
+      border-bottom: 0;
+    }
+
+    .option-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .option-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .empty-option {
+      padding: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .category-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .category-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-btn {
+      flex: 0 0 auto;
+      min-height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0 10px;
+      background: #fff;
+      color: #344054;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .category-btn.active {
+      border-color: #bfd2ff;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .issue-list {
+      display: grid;
+      gap: 6px;
+      max-height: 190px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .issue-card {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 9px 10px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .issue-card.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: 0 0 0 3px rgba(36, 107, 254, 0.10);
+    }
+
+    .issue-card-name {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .submit {
+      width: 100%;
+      min-height: 40px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .submit:active {
+      transform: translateY(1px);
+    }
+
+    .result-empty {
+      padding: 28px 16px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .summary {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-main {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .summary-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .summary-text {
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .result-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .result-index {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfd2ff;
+      font-size: 12px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .result-name {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+      min-width: 0;
+    }
+
+    .result-desc {
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .solution {
+      margin-top: 8px;
+      padding: 9px;
+      background: #f8fafc;
+      border-radius: 8px;
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .manual-note {
+      margin-top: 8px;
+      padding: 9px;
+      background: #f8fafc;
+      border: 1px dashed #f43f5e;
+      border-radius: 8px;
+      color: #b42318;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .step-time {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      padding-top: 2px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 6px;
+      margin-top: 7px;
+      color: #344054;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .kv-key {
+      color: var(--muted);
+    }
+
+    .message {
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 8px;
+      background: #101828;
+      color: #dbeafe;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .picker-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .picker-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    #vantTimePickerApp .van-popup--bottom {
+      left: 50%;
+      width: min(100vw, 560px);
+      transform: translateX(-50%);
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+    }
+
+    #vantTimePickerApp .van-picker {
+      width: 100%;
+    }
+
+    #vantTimePickerApp .van-picker__toolbar {
+      height: 48px;
+    }
+
+    #vantTimePickerApp .van-picker__title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    #vantTimePickerApp .van-picker__cancel,
+    #vantTimePickerApp .van-picker__confirm {
+      font-size: 15px;
+      font-weight: 800;
+      padding: 0 16px;
+    }
+
+    #vantTimePickerApp .van-picker__confirm { color: var(--blue); }
+
+    #vantTimePickerApp .van-picker-column__item {
+      font-size: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 360px) {
+      .app { padding: 8px 10px 20px; }
+      .title { font-size: 17px; }
+      .issue-list { max-height: 160px; }
+      .step { grid-template-columns: 1fr; }
+      .step-time { font-weight: 700; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1 class="title">运营排查工具</h1>
+      <p class="subtitle">按照订单号查看链路流转，或者按照故障现象的检查项自动排查结果。</p>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">查询区域</h2>
+      </div>
+      <div class="section-body">
+        <div class="mode" role="tablist" aria-label="排查方式">
+          <button class="mode-btn active" data-mode="order" type="button">订单号</button>
+          <button class="mode-btn" data-mode="issue" type="button">故障现象</button>
+        </div>
+
+        <div class="field" id="orderField">
+          <label for="orderInput">订单号</label>
+          <input id="orderInput" placeholder="请输入订单号" autocomplete="off">
+          <div class="field-error" id="orderError">请输入订单号</div>
+        </div>
+
+        <div class="field hidden" id="issueField">
+          <label for="issueTimeInput">排查时间范围</label>
+          <input id="issueTimeInput" readonly autocomplete="off">
+          <label for="issueInput">搜索故障现象</label>
+          <input id="issueInput" placeholder="输入关键词搜索" autocomplete="off">
+          <div class="field-error" id="issueError">请选择故障现象</div>
+          <label>故障分类</label>
+          <div class="category-scroll" id="issueCategoryBar"></div>
+          <label>故障现象</label>
+          <div class="issue-list" id="issueList"></div>
+        </div>
+
+        <button class="submit" id="searchBtn" type="button">开始排查</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">查询结果</h2>
+      </div>
+      <div class="section-body" id="resultArea">
+        <div class="result-empty">请选择排查方式并输入条件，点击“开始排查”后展示结果。</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="vantTimePickerApp">
+    <van-popup v-model="show" position="bottom" round>
+      <van-datetime-picker
+        v-model="currentDate"
+        type="datetime"
+        :title="pickerTitle"
+        cancel-button-text="取消"
+        confirm-button-text="确定"
+        :formatter="formatter"
+        :visible-item-count="5"
+        :min-date="minDate"
+        :max-date="maxDate"
+        @cancel="show = false"
+        @confirm="confirm"
+      ></van-datetime-picker>
+    </van-popup>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vant@2.12/lib/vant.min.js"></script>
+  <script>
+    const issues = [
+      {
+        name: "制冰机不出冰",
+        module: "制冰机 / 中控机",
+        conclusion: "重点查看制冰机连接、传感器反馈和出冰通道。",
+        checks: [
+          ["制冰机电源线连接", "manual", "电源线、插排、适配器和接线端子是否连接正常，需要人工线下核查。", "检查电源线、插排、电源适配器和接线端子。"],
+          ["制冰机网线连接", "manual", "网线是否松动、接触不良或插错口，需要人工线下核查。", "检查制冰机网线、网口和交换机连接，重新插紧后刷新设备状态。"],
+          ["制冰机通讯状态", "bad", "已查询制冰机通讯状态，当前通讯异常。", "线上查询制冰机心跳、指令下发记录和设备回执；若持续无响应，再安排现场检查网络链路。"],
+          ["制冰机工作状态", "bad", "已查询制冰机当前状态，设备未处于可正常出冰状态。", "线上查询制冰机是否在线、是否故障、是否缺水、冰仓是否满、是否正在制冰；若状态异常，按返回状态处理。"],
+          ["制冰机传感器状态", "bad", "已查询制冰机传感器上报状态，当前存在异常上报。", "线上查询缺水、冰满/冰仓、出冰完成等传感器状态；如果状态与现场不一致，再安排人工核查传感器或反馈线。"],
+          ["传感器线路", "manual", "缺水、冰仓或出冰状态相关传感器线路是否异常，需要人工线下核查。", "检查缺水、冰仓、出冰完成等传感器线路。"],
+          ["出冰通道", "manual", "出冰通道是否堵冰或卡冰，需要人工线下核查。", "检查出冰口和出冰通道是否堵冰、卡冰；清理后重新测试出冰。"]
+        ]
+      },
+      {
+        name: "出冰称重负数",
+        module: "制冰机 / 称重传感器",
+        conclusion: "通常优先判断称重传感器读数异常。",
+        checks: [
+          ["称重传感器状态", "manual", "读数存在漂移、跳变或零点异常，需要人工线下核查。", "重新校准称重传感器；仍异常时检查连接或更换传感器。"],
+          ["称重台状态", "manual", "称重台是否有异物、受力异常或杯子未放正，需要人工线下核查。", "清理称重台异物，并确认杯子完整压在称重台上。"]
+        ]
+      },
+      {
+        name: "提示咖啡机奶罐空，实际奶袋有奶",
+        module: "咖啡机 / 原料状态",
+        conclusion: "重点排查吸奶管、奶路进气/堵塞、奶泵阀门和检测误报。",
+        checks: [
+          ["吸奶管插入状态", "manual", "吸奶管是否插到底，需要人工线下核查。", "重新插好吸奶管，确认吸奶管插入奶袋底部并能接触到奶液。"],
+          ["奶管连接状态", "manual", "奶管是否弯折、脱落、漏气或接口松动，需要人工线下核查。", "检查奶管走线、接口和密封状态，重新插紧或更换异常奶管。"],
+          ["奶路进空气", "manual", "奶路是否进空气，需要人工线下核查。", "执行奶路排气/预充流程，直到管路内奶液连续稳定。"],
+          ["奶路堵塞", "manual", "奶路是否因奶液残留凝结导致堵塞，需要人工线下核查。", "执行奶路清洗流程；堵塞严重时拆检或更换相关管路。"],
+          ["奶泵/阀门状态", "bad", "已查询奶泵启动记录和阀门开合记录，当前存在异常。", "线上查询奶泵启动、阀门开合和出奶指令执行记录；异常时重试或安排检修。"],
+          ["液位/流量检测状态", "ok", "液位和流量检测有上报，暂未发现持续跳变。", "若现场有奶但仍误报奶罐空，清洁检测部件并重新校准阈值。"]
+        ]
+      },
+      {
+        name: "咖啡机缺水",
+        module: "咖啡机 / 水路",
+        conclusion: "重点排查水源、进水链路、水路进空气、泵阀执行和检测误报。",
+        checks: [
+          ["水桶/水箱余量", "manual", "水桶或水箱是否真的没水，需要人工线下核查。", "补水或更换水桶后，再重新触发咖啡机水位刷新。"],
+          ["吸水管插入状态", "manual", "吸水管是否插到底，需要人工线下核查。", "重新插好吸水管，确认吸水管插入水桶/水箱底部。"],
+          ["进水管连接状态", "manual", "进水管是否弯折、脱落、未插紧或堵塞，需要人工线下核查。", "检查进水管走线、接口和通畅情况，重新插紧或更换异常管路。"],
+          ["过滤器/接头状态", "manual", "过滤器或接头是否堵塞，需要人工线下核查。", "清理或更换过滤器、接头，确认水可以正常进入咖啡机。"],
+          ["水路进空气", "manual", "水路是否进空气，需要人工线下核查。", "执行水路排气/预充流程，直到进水连续稳定。"],
+          ["水泵/进水阀状态", "bad", "已查询水泵和进水阀执行记录，当前存在异常。", "线上查询水泵启动、进水阀开合和进水指令执行记录；异常时重试或安排检修。"],
+          ["液位/流量传感器状态", "bad", "已查询液位/流量传感器状态，当前检测结果异常。", "清洁液位/流量检测部件并重新校准检测阈值。"]
+        ]
+      },
+      {
+        name: "萃取错误",
+        module: "咖啡机 / 萃取模块",
+        conclusion: "重点查看咖啡机萃取故障、咖啡豆/粉、研磨状态、水路压力、萃取参数和设备回执。",
+        checks: [
+          ["咖啡豆/粉余量", "manual", "咖啡豆或咖啡粉是否不足，需要人工线下核查。", "检查咖啡豆/粉余量，补充后重新执行制作。"],
+          ["研磨状态", "bad", "已查询研磨记录，当前研磨状态异常。", "线上查询研磨机启动、研磨完成和研磨超时记录；异常时检查研磨模块。"],
+          ["冲煮压力/水路状态", "bad", "已查询萃取过程压力或水路状态，当前存在异常。", "线上查询冲煮压力、流量和进水记录；异常时结合缺水、水路堵塞或泵阀状态排查。"],
+          ["萃取参数配置", "ok", "已查询当前饮品萃取参数，配置未发现异常。", "核对粉量、水量、萃取时间、压力等参数是否符合配方要求。"],
+          ["咖啡机制作回执", "bad", "咖啡机返回萃取失败回执。", "线上查询咖啡机制作指令回执和失败原因，按回执错误码处理。"]
+        ]
+      },
+      {
+        name: "机械臂/机器人不取餐或无响应",
+        module: "机械臂 / 中控机",
+        conclusion: "先确认咖啡是否制作完成，再看机械臂在线、取餐任务下发和可执行状态。",
+        checks: [
+          ["咖啡是否制作完成", "ok", "咖啡机已回传制作完成。", "如果未制作完成，先处理咖啡机制作失败或完成状态未回传。"],
+          ["前序订单制作失败未清理数据", "bad", "前序异常订单状态或本地任务数据阻塞当前取餐。", "清理前序失败订单状态、本地任务队列和设备指令数据。"],
+          ["机械臂是否在线", "ok", "机械臂当前在线。", "如果离线，检查控制器、电源、网络连接和本地机械臂服务。"],
+          ["取餐任务是否下发给机械臂", "bad", "取餐任务未成功到达机械臂控制器。", "检查中控机到机械臂控制器的任务下发链路和接口返回。"],
+          ["机械臂是否处于可执行状态", "bad", "已查询机械臂运行状态，当前不允许执行取餐任务。", "线上查询机械臂是否空闲、是否在原点/安全点、是否存在报警或急停状态；异常时先复位或解除阻断状态。"],
+          ["机械臂未回到原点/安全点", "manual", "机械臂当前位置和现场是否有阻挡，需要人工线下核查。", "确认现场无阻挡后执行复位/回原点。"]
+        ]
+      },
+      {
+        name: "咖啡机做完咖啡，不会放到杯托上",
+        module: "咖啡机 / 机械臂 / 中控机",
+        conclusion: "重点查看杯托是否被占用、是否有异物、传感器是否误报、状态是否及时更新，以及上一单状态是否清理。",
+        checks: [
+          ["上一杯没有被取走", "manual", "杯托上是否确实有上一杯咖啡未取走，需要人工线下核查。", "确认杯托上是否有上一杯未取走；取走后重新执行放杯流程。"],
+          ["杯托有异物", "manual", "杯托位置是否有异物阻挡，需要人工线下核查。", "清理杯托位置的异物后，重新执行放杯流程。"],
+          ["杯托到位/占用传感器误报", "bad", "已查询杯托到位/占用传感器状态，当前存在疑似误报。", "线上查询杯托到位和占用传感器上报；如果现场为空但仍上报占用，检查传感器或反馈线路。"],
+          ["上一单状态没有清理", "bad", "已查询上一单状态，存在未清理的杯托占用状态残留。", "清理上一单异常状态、本地任务队列和杯托占用状态后，重新执行放杯流程。"]
+        ]
+      },
+      {
+        name: "正常取餐，运营中心显示制作完成未取",
+        module: "订单状态 / 中控机 / 云端",
+        conclusion: "重点查看取餐完成事件、订单状态回写、云端状态同步和运营中心展示是否一致。",
+        checks: [
+          ["取餐完成事件", "bad", "已查询取餐完成事件，当前未查询到有效取餐完成记录。", "线上查询取餐柜、机械臂或中控机是否产生取餐完成事件；缺失时检查取餐检测和事件上报链路。"],
+          ["中控机订单状态回写", "bad", "已查询中控机订单状态回写记录，当前未成功回写已取餐状态。", "线上查询中控机是否把订单状态从制作完成未取更新为已取餐，并查看接口返回结果。"],
+          ["云端订单状态", "bad", "已查询云端订单状态，当前仍停留在制作完成未取。", "线上查询订单状态字段和状态更新时间；如果中控机已回写但云端未更新，检查云端状态更新接口和消息消费。"]
+        ]
+      },
+      {
+        name: "KDS运营中心重启不生效",
+        module: "KDS / 工控机",
+        conclusion: "重点查询 KDS 服务、订单同步、版本状态和本地操作记录。",
+        checks: [
+          ["KDS 服务", "bad", "KDS 进程状态异常。", "查看 KDS 服务状态和最近重启记录。"],
+          ["订单同步", "ok", "订单同步链路有记录。", "若未同步，查看云端/中控机是否向 KDS 同步订单。"],
+          ["版本状态", "ok", "版本状态正常。", "如版本异常，查询当前版本和最新版本。"]
+        ]
+      },
+      {
+        name: "点单屏白屏",
+        module: "点单屏 / 工控机",
+        conclusion: "运营侧重点看应用进程状态和当前版本是否最新。",
+        checks: [
+          ["点单屏应用进程", "bad", "点单屏应用未正常运行或启动后卡死。", "重启点单屏应用进程；仍白屏时查看崩溃日志。"],
+          ["版本更新状态", "bad", "当前版本低于最新发布版本。", "查询当前版本和最新版本，不是最新版本则更新并重启。"]
+        ]
+      },
+      {
+        name: "菜单屏黑屏",
+        module: "菜单屏 / 屏幕硬件",
+        conclusion: "先排查连接问题，再查看工控机是否识别到菜单屏，最后判断是否需要现场检修。",
+        checks: [
+          ["连接问题", "manual", "电源、HDMI/屏线或信号源连接是否异常，需要人工线下核查。", "检查电源线、适配器、插排、HDMI/屏线和信号源。"],
+          ["工控机屏幕识别状态", "bad", "已查询工控机显示设备识别状态，当前未识别到菜单屏。", "线上查询工控机是否识别到外接菜单屏、是否存在显示输出；未识别时检查连接或重启显示服务。"],
+          ["疑似硬件故障", "manual", "平台无法直接确认屏幕硬件故障，需要人工线下核查。", "连接检查无异常但仍黑屏时，创建现场检修单。"]
+        ]
+      },
+      {
+        name: "图片不加载",
+        module: "屏幕资源 / 配置",
+        conclusion: "检查图片资源地址和是否配置图片。",
+        checks: [
+          ["图片资源地址", "bad", "图片资源地址不可访问或返回异常。", "检查图片资源地址、CDN/文件服务和访问权限。"],
+          ["是否配置图片", "bad", "该位置未查询到已配置的图片资源。", "补充或修正图片配置，并确认已应用到对应设备。"]
+        ]
+      },
+      {
+        name: "屏幕图片被拉长，渲染不正常",
+        module: "屏幕连接 / 分辨率识别",
+        conclusion: "开发总结指向视频数据线松动导致分辨率识别异常。",
+        checks: [
+          ["视频数据线连接状态", "manual", "视频数据线是否松动或接触不良，需要人工线下核查。", "重新插好 HDMI/视频数据线，确认连接稳定。"],
+          ["屏幕分辨率识别状态", "bad", "识别分辨率与实际屏幕不一致。", "重新识别屏幕分辨率；仍异常时重启显示服务或设备。"]
+        ]
+      },
+      {
+        name: "舱门不升降",
+        module: "舱门 / 门控 / 传感器",
+        conclusion: "重点排查线路、螺丝松动、异物和传感器。",
+        checks: [
+          ["线路连接状态", "manual", "控制线、反馈线或接线端子是否松动，需要人工线下核查。", "检查舱门控制线、反馈线和接线端子。"],
+          ["舱门螺丝松动", "manual", "固定螺丝或结构件是否松动，需要人工线下核查。", "现场紧固舱门螺丝和结构件。"],
+          ["舱门处有异物", "manual", "是否有异物阻挡，需要人工线下核查。", "如果有异物，清理舱门轨道、门缝和升降路径。"],
+          ["传感器状态", "bad", "限位或到位传感器反馈异常。", "检查上/下限位传感器和反馈线。"]
+        ]
+      },
+      {
+        name: "灯光电源不生效",
+        module: "灯光 / 电源 / 门控",
+        conclusion: "按机器状态、指令下发、中控机执行、PLC/继电器输出和现场灯具链路排查。",
+        checks: [
+          ["机器状态是否允许控制灯光", "bad", "已查询当前机器状态，当前机器状态值不是 4，不满足灯光电源控制条件。", "线上查询机器状态值是否为 4；不是 4 时，先处理机器状态异常，再重新下发灯光控制。"],
+          ["灯光控制指令是否下发", "ok", "云端已生成灯光电源控制指令，并下发到中控机。", "若未下发，检查运营中心操作记录、云端控制接口返回和指令下发记录。"],
+          ["中控机是否执行灯光控制", "bad", "中控机收到灯光控制指令后未完成本地执行。", "线上查询中控机指令接收、任务执行和本地返回结果。"],
+          ["PLC/继电器输出状态", "bad", "已查询 PLC/继电器输出状态，当前未确认控制输出成功。", "线上查询 PLC 指令执行结果和继电器输出状态；无输出时检查 PLC 通讯和控制程序。"],
+          ["灯光电源连接状态", "manual", "电源线、插头或接线端子是否松动，需要人工线下核查。", "检查灯光电源线、插头和接线端子。"],
+          ["灯具状态", "manual", "灯具本体是否损坏，需要人工线下核查。", "电源和控制正常但仍不亮时，安排现场检查灯具。"]
+        ]
+      },
+      {
+        name: "自动开店失败",
+        module: "云端 / 中控机 / 咖啡机 / 机械臂",
+        conclusion: "当前自动开店主要受咖啡机和机械臂状态影响。",
+        checks: [
+          ["开店计划是否触发", "ok", "当前门店开店计划已按时间触发。", "若未触发，检查营业时间、节假日配置和计划任务记录。"],
+          ["中控机是否执行开店", "bad", "中控机收到开店指令后未完成本地执行。", "检查中控机本地服务、任务队列和执行程序。"],
+          ["咖啡机在线/故障状态", "bad", "咖啡机在线但存在阻断开店的故障。", "查看咖啡机故障码并处理阻断项。"],
+          ["机械臂在线/故障状态", "ok", "机械臂在线，未查询到阻断开店的故障。", "若异常，检查机械臂控制器、本地服务、急停/报警状态。"]
+        ]
+      },
+      {
+        name: "提前出奶",
+        module: "咖啡机 / 配方 / 制作流程",
+        conclusion: "重点查看出奶指令时机和配方步骤配置。",
+        checks: [
+          ["出奶指令时机", "bad", "出奶指令早于配方步骤要求时间触发。", "检查制作流程中的出奶指令触发时机。"],
+          ["配方步骤配置", "bad", "配方中的出奶步骤顺序或时间配置异常。", "核对饮品配方步骤并重新发布配方。"]
+        ]
+      },
+      {
+        name: "洗过机，又弹要求洗机",
+        module: "咖啡机 / 清洗状态",
+        conclusion: "重点查看清洗是否完成、清洗方式是否一致、清洗记录是否回写，以及云端和咖啡机清洗状态是否一致。",
+        checks: [
+          ["咖啡机清洗完成状态", "bad", "已查询咖啡机清洗状态，当前未确认清洗完成。", "线上查询咖啡机清洗流程是否执行完成；未完成时重新执行完整清洗流程。"],
+          ["清洗记录回写状态", "bad", "已查询清洗记录，当前未查询到有效清洗完成记录。", "线上查询咖啡机到中控机、云端的清洗完成回写记录；缺失时检查状态回写链路。"],
+          ["清洗方式是否一致", "bad", "已查询系统要求的清洗方式和实际完成的清洗方式，当前不一致。", "线上查询系统设置的清洗方式和咖啡机实际完成的清洗方式；不一致时按要求的清洗方式重新执行。"],
+          ["云端清洗状态同步", "bad", "已查询云端清洗状态，当前仍标记为需要洗机。", "线上刷新云端清洗状态；如果咖啡机已完成清洗但云端未更新，检查同步任务和接口返回。"],
+          ["清洗触发规则", "ok", "已查询洗机规则，当前规则配置正常。", "确认洗机间隔、杯数阈值或时间阈值配置是否正确，避免刚清洗后又被规则重新命中。"]
+        ]
+      },
+      {
+        name: "运营中心操作闭店，没有闭店成功",
+        module: "运营中心 / 云端 / 中控机",
+        conclusion: "重点查看运营操作是否生效、闭店指令是否下发、中控机是否执行，以及门店状态是否完成变更。",
+        checks: [
+          ["运营中心闭店操作记录", "ok", "已查询到运营中心闭店操作记录。", "线上查询操作人、操作时间、目标门店和接口返回结果；没有操作记录时重新发起闭店。"],
+          ["云端闭店指令下发状态", "bad", "已查询云端闭店指令，当前闭店指令下发失败。", "线上查询云端闭店接口返回、任务记录和消息下发记录；失败时按接口错误原因处理。"],
+          ["中控机闭店执行状态", "bad", "已查询中控机闭店执行记录，当前未完成闭店执行。", "线上查询中控机是否收到闭店指令、是否执行闭店流程、是否返回执行结果。"],
+          ["未完成订单状态", "ok", "当前未查询到阻断闭店的未完成订单。", "线上查询是否存在待制作、制作中、待取餐或异常未处理订单；存在时先处理订单再闭店。"],
+          ["门店营业状态", "bad", "已查询门店营业状态，当前仍未变更为闭店状态。", "线上刷新门店营业状态；如果闭店链路已完成但状态未更新，检查状态同步任务和缓存。"]
+        ]
+      }
+    ];
+
+    let mode = "order";
+    let selectedIssue = null;
+
+    const resultArea = document.getElementById("resultArea");
+    const orderField = document.getElementById("orderField");
+    const issueField = document.getElementById("issueField");
+    const orderInput = document.getElementById("orderInput");
+    const issueInput = document.getElementById("issueInput");
+    const issueTimeInput = document.getElementById("issueTimeInput");
+    const issueCategoryBar = document.getElementById("issueCategoryBar");
+    const issueList = document.getElementById("issueList");
+    const orderError = document.getElementById("orderError");
+    const issueError = document.getElementById("issueError");
+    const savedResults = {
+      order: null,
+      issue: null
+    };
+    let confirmedIssueStartTime = "";
+    let confirmedIssueEndTime = "";
+    let selectedIssueCategory = "全部";
+    const issueCategories = ["全部", "咖啡机", "制冰机", "机械臂", "屏幕/KDS", "舱门灯光", "运营中心"];
+
+    function statusPill(state) {
+      if (state === "ok") return '<span class="pill green">正常</span>';
+      if (state === "bad") return '<span class="pill red">异常</span>';
+      if (state === "manual") return '<span class="pill gray">请人工核查</span>';
+      return '<span class="pill amber">待处理</span>';
+    }
+
+    function toDatetimeLocal(date) {
+      const pad = value => String(value).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function parseIssueTime(value) {
+      if (!value) return new Date(Date.now() - 30 * 60 * 1000);
+      const [datePart, timePart] = value.split("T");
+      const [year, month, day] = datePart.split("-").map(Number);
+      const [hour, minute] = timePart.split(":").map(Number);
+      return new Date(year, month - 1, day, hour, minute);
+    }
+
+    function formatIssueTime(value) {
+      if (!value) return "最近半小时";
+      const [datePart, timePart] = value.split("T");
+      const [year, month, day] = datePart.split("-");
+      return `${year}年${month}月${day}日 ${timePart}`;
+    }
+
+    function formatIssueTimeRange(start, end) {
+      return `${formatIssueTime(start)} - ${formatIssueTime(end)}`;
+    }
+
+    function setIssueTimeRange(startDate, endDate) {
+      confirmedIssueStartTime = toDatetimeLocal(startDate);
+      confirmedIssueEndTime = toDatetimeLocal(endDate);
+      issueTimeInput.value = formatIssueTimeRange(confirmedIssueStartTime, confirmedIssueEndTime);
+    }
+
+    function openTimePicker() {
+      if (window.openVantTimePicker) {
+        window.openVantTimePicker({
+          start: parseIssueTime(confirmedIssueStartTime),
+          end: parseIssueTime(confirmedIssueEndTime || toDatetimeLocal(new Date())),
+        });
+      }
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      orderField.classList.toggle("hidden", mode !== "order");
+      issueField.classList.toggle("hidden", mode !== "issue");
+      clearFieldError(orderField);
+      clearFieldError(issueField);
+      renderSavedResult();
+    }
+
+    function clearFieldError(field) {
+      field.classList.remove("error");
+    }
+
+    function showFieldError(field, message) {
+      field.classList.add("error");
+      const box = field === orderField ? orderError : issueError;
+      if (box) box.textContent = message;
+    }
+
+    function renderEmptyResult(message) {
+      resultArea.innerHTML = `<div class="result-empty">${message}</div>`;
+    }
+
+    function renderSavedResult() {
+      const saved = savedResults[mode];
+      if (saved) {
+        resultArea.innerHTML = saved.html;
+        return;
+      }
+      renderEmptyResult(mode === "order"
+        ? "请输入订单号后开始排查，系统会展示订单链路和状态流转。"
+        : "请输入或选择故障现象后开始排查，系统会展示对应的自动排查结果。");
+    }
+
+    function getIssueCategory(issue) {
+      const text = `${issue.name} ${issue.module}`;
+      if (text.includes("运营中心") || text.includes("订单状态") || text.includes("自动开店") || text.includes("闭店")) return "运营中心";
+      if (text.includes("制冰机")) return "制冰机";
+      if (text.includes("机械臂") || text.includes("机器人")) return "机械臂";
+      if (text.includes("屏") || text.includes("KDS")) return "屏幕/KDS";
+      if (text.includes("舱门") || text.includes("灯光")) return "舱门灯光";
+      if (text.includes("咖啡机") || text.includes("萃取") || text.includes("洗机") || text.includes("出奶")) return "咖啡机";
+      return "运营中心";
+    }
+
+    function renderIssueCategories() {
+      issueCategoryBar.innerHTML = issueCategories.map(category => `
+        <button class="category-btn ${category === selectedIssueCategory ? "active" : ""}" type="button" data-category="${category}">
+          ${category}
+        </button>
+      `).join("");
+      issueCategoryBar.querySelectorAll(".category-btn").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedIssueCategory = button.dataset.category;
+          if (selectedIssue && selectedIssueCategory !== "全部" && getIssueCategory(selectedIssue) !== selectedIssueCategory) {
+            selectedIssue = null;
+          }
+          renderIssueCategories();
+          renderIssueList();
+        });
+      });
+    }
+
+    function getFilteredIssues() {
+      const text = issueInput.value.trim().toLowerCase();
+      return issues.filter(item => {
+        const matchedCategory = selectedIssueCategory === "全部" || getIssueCategory(item) === selectedIssueCategory;
+        const matchedText = !text || `${item.name} ${item.module} ${item.conclusion}`.toLowerCase().includes(text);
+        return matchedCategory && matchedText;
+      });
+    }
+
+    function renderIssueList() {
+      const list = getFilteredIssues();
+      issueList.innerHTML = list.length ? list.map(item => `
+        <button class="issue-card ${selectedIssue && selectedIssue.name === item.name ? "active" : ""}" type="button" data-name="${item.name}">
+          <div class="issue-card-name">${item.name}</div>
+        </button>
+      `).join("") : '<div class="empty-option">未匹配到故障现象</div>';
+      issueList.querySelectorAll(".issue-card").forEach(card => {
+        card.addEventListener("click", () => {
+          selectedIssue = issues.find(item => item.name === card.dataset.name);
+          clearFieldError(issueField);
+          renderIssueList();
+        });
+      });
+    }
+
+    function renderOrderResult(orderNo) {
+      const steps = [
+        {
+          time: "10:31:00",
+          state: "ok",
+          title: "C 端 -> 云端",
+          desc: `点单屏提交订单 ${orderNo}。`,
+          kv: [["订单记录", "新增订单，状态=待支付/待确认"], ["关键字段", "order_no、store_id、device_id、sku_list"]]
+        },
+        {
+          time: "10:31:02",
+          state: "ok",
+          title: "云端推进订单状态",
+          desc: "支付成功后，订单状态更新并准备下发。",
+          kv: [["状态变化", "待支付 -> 已支付/待制作"], ["关键字段", "pay_status=success、order_status=paid_wait_make"]]
+        },
+        {
+          time: "10:31:03",
+          state: "ok",
+          title: "云端 -> 中控机 MQTT",
+          desc: "云端发布订单制作消息，中控机订阅并接收。",
+          kv: [["Topic", "store/S001/controller/C1001/order/create"], ["状态变化", "待制作 -> 已下发"]],
+          message: `{
+  "msgType": "ORDER_CREATE",
+  "orderNo": "${orderNo}",
+  "storeId": "S001",
+  "controllerId": "C1001",
+  "source": "order_screen",
+  "items": [{"sku": "latte_ice", "qty": 1}],
+  "payStatus": "success"
+}`
+        },
+        {
+          time: "10:31:04",
+          state: "ok",
+          title: "中控机接收订单",
+          desc: "中控机收到订单消息，写入本地订单和本地任务队列。",
+          kv: [["本地记录", "本地订单新增；本地任务状态=待制作"], ["回写云端", "接单 ACK=成功"]]
+        },
+        {
+          time: "10:31:05",
+          state: "ok",
+          title: "中控机 -> KDS",
+          desc: "中控机把订单同步到 KDS，用于展示或推进制作状态。",
+          kv: [["KDS记录", "新增制作任务，状态=待制作"], ["关键字段", "order_no、drink_name、cup_no、task_status"]]
+        },
+        {
+          time: "10:31:20",
+          state: "ok",
+          title: "中控机 -> 咖啡机",
+          desc: "中控机下发制作指令，咖啡机接收。",
+          kv: [["设备记录", "咖啡机指令记录新增"], ["设备回执", "已接收制作指令"]]
+        },
+        {
+          time: "10:32:08",
+          state: "ok",
+          title: "咖啡机 -> 中控机",
+          desc: "咖啡机回传制作完成。",
+          kv: [["状态变化", "制作中 -> 制作完成/待取餐"], ["关键字段", "make_status=done、order_status=wait_pickup"]]
+        },
+        {
+          time: "10:32:10",
+          state: "ok",
+          title: "中控机 -> PLC/舱门",
+          desc: "中控机触发取餐前联动动作，例如舱门、灯光或取餐口准备。",
+          kv: [["设备记录", "PLC 指令记录新增"], ["设备回执", "PLC 已执行取餐准备动作"]]
+        },
+        {
+          time: "10:32:21",
+          state: "bad",
+          title: "中控机 -> 机械臂",
+          desc: "取餐任务下发后，机械臂未完成取餐。",
+          kv: [["状态变化", "待取餐 -> 取餐失败"], ["异常字段", "robot_status=not_arrived_safe_point"]],
+          message: `{
+  "msgType": "ROBOT_PICKUP",
+  "orderNo": "${orderNo}",
+  "taskId": "RB-${orderNo}",
+  "fromPoint": "coffee_output",
+  "toPoint": "pickup_cabinet"
+}`
+        },
+        {
+          time: "10:33:00",
+          state: "warn",
+          title: "中控机 -> 云端回写",
+          desc: "中控机把取餐失败结果回写到云端，订单进入待处理状态。",
+          kv: [["状态变化", "待取餐 -> 取餐失败"], ["异常记录", "新增机械臂取餐失败记录"]]
+        }
+      ];
+      const html = `
+        <div class="summary">
+          <div class="summary-main">
+            <div class="summary-title">
+              <span>订单 ${orderNo}</span>
+              <span class="pill red">取餐失败</span>
+            </div>
+            <div class="summary-text">云端订单、支付、订单状态变更正常；咖啡机制作完成；异常集中在机械臂取餐环节。</div>
+          </div>
+        </div>
+        <div class="timeline">
+          ${steps.map(step => `
+            <div class="step">
+              <div class="step-time">${step.time}</div>
+              <div>
+                <div class="step-title"><span>${step.title}</span>${statusPill(step.state)}</div>
+                <div class="step-desc">${step.desc}</div>
+                ${step.kv.map(([key, value]) => `
+                  <div class="kv"><div class="kv-key">${key}</div><div>${value}</div></div>
+                `).join("")}
+                ${step.message ? `<div class="message">${step.message}</div>` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      savedResults.order = { html };
+      if (mode === "order") {
+        resultArea.innerHTML = html;
+      }
+    }
+
+    function renderIssueResult(issue, timeRange) {
+      const html = `
+        <div class="kv"><div class="kv-key">排查时间</div><div>${formatIssueTimeRange(timeRange.start, timeRange.end)}</div></div>
+        <div class="result-list">
+          ${issue.checks.map(([name, state, desc, solution], index) => `
+            <div class="result-card">
+              <div class="result-top">
+                <div class="result-title">
+                  <span class="result-index">${index + 1}</span>
+                  <div class="result-name">${name}</div>
+                </div>
+                ${statusPill(state)}
+              </div>
+              <div class="result-desc">${desc}</div>
+              <div class="solution"><b>处理方式：</b>${solution}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      savedResults.issue = { html };
+      if (mode === "issue") {
+        resultArea.innerHTML = html;
+      }
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    issueInput.addEventListener("input", () => {
+      const keyword = issueInput.value.trim().toLowerCase();
+      if (selectedIssue && !`${selectedIssue.name} ${selectedIssue.module}`.toLowerCase().includes(keyword)) {
+        selectedIssue = null;
+      }
+      renderIssueList();
+      clearFieldError(issueField);
+    });
+
+    orderInput.addEventListener("input", () => {
+      clearFieldError(orderField);
+    });
+
+    issueTimeInput.addEventListener("click", openTimePicker);
+
+    issueTimeInput.addEventListener("focus", () => {
+      issueTimeInput.blur();
+      openTimePicker();
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      if (mode === "order") {
+        const orderNo = orderInput.value.trim();
+        if (!orderNo) {
+          showFieldError(orderField, "请输入订单号");
+          orderInput.focus();
+          return;
+        }
+        clearFieldError(orderField);
+        renderOrderResult(orderNo);
+        return;
+      }
+      const issue = selectedIssue;
+      if (!issue) {
+        showFieldError(issueField, "请选择故障现象");
+        issueInput.focus();
+        return;
+      }
+      selectedIssue = issue;
+      clearFieldError(issueField);
+      renderIssueResult(issue, { start: confirmedIssueStartTime, end: confirmedIssueEndTime });
+    });
+
+    if (window.Vue && window.vant) {
+      Vue.use(vant);
+      new Vue({
+        el: "#vantTimePickerApp",
+        data() {
+          const now = new Date();
+          return {
+            show: false,
+            step: "start",
+            currentDate: new Date(Date.now() - 30 * 60 * 1000),
+            draftStartDate: new Date(Date.now() - 30 * 60 * 1000),
+            minDate: new Date(now.getFullYear() - 1, 0, 1),
+            maxDate: new Date(now.getFullYear() + 1, 11, 31, 23, 59)
+          };
+        },
+        computed: {
+          pickerTitle() {
+            return this.step === "start" ? "选择开始时间" : "选择结束时间";
+          }
+        },
+        methods: {
+          formatter(type, value) {
+            const unitMap = {
+              year: "年",
+              month: "月",
+              day: "日",
+              hour: "时",
+              minute: "分"
+            };
+            return `${value}${unitMap[type] || ""}`;
+          },
+          confirm(value) {
+            if (this.step === "start") {
+              this.draftStartDate = value;
+              this.currentDate = parseIssueTime(confirmedIssueEndTime || toDatetimeLocal(new Date()));
+              this.step = "end";
+              return;
+            }
+            this.show = false;
+            const start = this.draftStartDate <= value ? this.draftStartDate : value;
+            const end = this.draftStartDate <= value ? value : this.draftStartDate;
+            setIssueTimeRange(start, end);
+          }
+        },
+        mounted() {
+          window.openVantTimePicker = range => {
+            this.step = "start";
+            this.draftStartDate = range.start;
+            this.currentDate = range.start;
+            this.show = true;
+          };
+        }
+      });
+    }
+
+    setIssueTimeRange(new Date(Date.now() - 30 * 60 * 1000), new Date());
+    renderIssueCategories();
+    renderIssueList();
+    renderSavedResult();
+  </script>
+</body>
+</html>
