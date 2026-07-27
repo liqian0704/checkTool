@@ -183,7 +183,13 @@
       padding: 0 12px;
       background: #fff;
       color: var(--text);
+      font-size: 13px;
       outline: none;
+    }
+
+    input::placeholder {
+      color: #98a2b3;
+      font-size: 13px;
     }
 
     input:focus {
@@ -201,11 +207,6 @@
       box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.10);
     }
 
-    #issueField.error #issueTimeInput {
-      border-color: #cbd5e1;
-      box-shadow: none;
-    }
-
     .field-error {
       display: none;
       color: var(--red);
@@ -215,6 +216,83 @@
 
     .field.error .field-error {
       display: block;
+    }
+
+    .select-field {
+      position: relative;
+      z-index: 5;
+    }
+
+    .select-field.open {
+      z-index: 20;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap input {
+      padding-right: 34px;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-right: 1.8px solid #667085;
+      border-bottom: 1.8px solid #667085;
+      transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    .select-field.open .select-arrow {
+      transform: translateY(-30%) rotate(225deg);
+    }
+
+    .select-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      max-height: 188px;
+      overflow: auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+      display: none;
+      padding: 4px;
+    }
+
+    .select-field.open .select-menu {
+      display: grid;
+      gap: 2px;
+    }
+
+    .select-option {
+      width: 100%;
+      min-height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 7px 9px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .select-option.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .select-option:active {
+      background: #e8eefc;
     }
 
     .option {
@@ -251,6 +329,101 @@
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
+    }
+
+    .time-panel {
+      display: grid;
+      gap: 6px;
+    }
+
+    .time-inline {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .day-switch {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f8fafc;
+      width: fit-content;
+    }
+
+    .day-btn {
+      min-height: 28px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: #344054;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 10px;
+    }
+
+    .day-btn.active {
+      border-color: transparent;
+      background: var(--blue-soft);
+      color: var(--blue);
+      box-shadow: 0 1px 3px rgba(36, 107, 254, 0.10);
+    }
+
+    .time-range-input {
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .time-sheet {
+      padding: 10px 12px 12px;
+      background: #fff;
+    }
+
+    .time-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .time-sheet-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .time-sheet-action {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 5px 2px;
+      cursor: pointer;
+    }
+
+    .time-sheet-action.primary {
+      color: var(--blue);
+    }
+
+    .time-sheet-body {
+      display: grid;
+      gap: 8px;
+      padding: 0 2px 6px;
+    }
+
+    .time-picker-labels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 2px 0 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
     }
 
     .category-scroll::-webkit-scrollbar {
@@ -523,14 +696,28 @@
 
     #vantTimePickerApp .van-popup--bottom {
       left: 50%;
-      width: min(100vw, 560px);
+      width: min(calc(100vw - 24px), 560px);
+      max-width: min(calc(100vw - 24px), 560px);
       transform: translateX(-50%);
       border-radius: 16px 16px 0 0;
       overflow: hidden;
     }
 
+    #vantTimePickerApp .time-sheet {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
     #vantTimePickerApp .van-picker {
       width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    #vantTimePickerApp .van-picker__columns {
+      width: 100%;
+      max-width: 100%;
     }
 
     #vantTimePickerApp .van-picker__toolbar {
@@ -553,7 +740,7 @@
     #vantTimePickerApp .van-picker__confirm { color: var(--blue); }
 
     #vantTimePickerApp .van-picker-column__item {
-      font-size: 16px;
+      font-size: 15px;
     }
 
     .hidden { display: none !important; }
@@ -571,7 +758,7 @@
   <main class="app">
     <header class="top">
       <h1 class="title">运营排查工具</h1>
-      <p class="subtitle">按照订单号查看链路流转，或者按照故障现象的检查项自动排查结果。</p>
+      <p class="subtitle">按照取单号查看链路流转，或者按照故障现象的检查项自动排查结果。</p>
     </header>
 
     <section class="section">
@@ -580,19 +767,36 @@
       </div>
       <div class="section-body">
         <div class="mode" role="tablist" aria-label="排查方式">
-          <button class="mode-btn active" data-mode="order" type="button">订单号</button>
+          <button class="mode-btn active" data-mode="order" type="button">取单号</button>
           <button class="mode-btn" data-mode="issue" type="button">故障现象</button>
         </div>
 
+        <div class="field select-field" id="storeField">
+          <label for="storeInput">门店</label>
+          <div class="select-wrap">
+            <input id="storeInput" placeholder="请输入门店名称搜索" autocomplete="off">
+            <span class="select-arrow"></span>
+          </div>
+          <div class="select-menu" id="storeMenu"></div>
+        </div>
+
         <div class="field" id="orderField">
-          <label for="orderInput">订单号</label>
-          <input id="orderInput" placeholder="请输入订单号" autocomplete="off">
-          <div class="field-error" id="orderError">请输入订单号</div>
+          <label for="orderInput">取单号</label>
+          <input id="orderInput" placeholder="请输入取单号" autocomplete="off">
+          <div class="field-error" id="orderError">请输入取单号</div>
         </div>
 
         <div class="field hidden" id="issueField">
-          <label for="issueTimeInput">排查时间范围</label>
-          <input id="issueTimeInput" readonly autocomplete="off">
+          <label class="hidden">排查时间范围（最近两天）</label>
+          <div class="time-panel hidden">
+            <div class="time-inline">
+              <div class="day-switch" id="issueDaySwitch" aria-label="日期切换">
+                <button class="day-btn active" type="button" data-day="today">今天</button>
+                <button class="day-btn" type="button" data-day="yesterday">昨天</button>
+              </div>
+              <input class="time-range-input" id="issueTimeRangeInput" readonly autocomplete="off" aria-label="时间范围">
+            </div>
+          </div>
           <label for="issueInput">搜索故障现象</label>
           <input id="issueInput" placeholder="输入关键词搜索" autocomplete="off">
           <div class="field-error" id="issueError">请选择故障现象</div>
@@ -618,19 +822,26 @@
 
   <div id="vantTimePickerApp">
     <van-popup v-model="show" position="bottom" round>
-      <van-datetime-picker
-        v-model="currentDate"
-        type="datetime"
-        :title="pickerTitle"
-        cancel-button-text="取消"
-        confirm-button-text="确定"
-        :formatter="formatter"
-        :visible-item-count="5"
-        :min-date="minDate"
-        :max-date="maxDate"
-        @cancel="show = false"
-        @confirm="confirm"
-      ></van-datetime-picker>
+      <div class="time-sheet">
+        <div class="time-sheet-head">
+          <button class="time-sheet-action" type="button" @click="show = false">取消</button>
+          <div class="time-sheet-title">选择时间范围</div>
+          <button class="time-sheet-action primary" type="button" @click="confirm">确定</button>
+        </div>
+        <div class="time-sheet-body">
+          <div class="time-picker-labels">
+            <span>开始时间</span>
+            <span>结束时间</span>
+          </div>
+          <van-picker
+            ref="timePicker"
+            :columns="timeColumns"
+            :show-toolbar="false"
+            :visible-item-count="5"
+            @change="onPickerChange"
+          ></van-picker>
+        </div>
+      </div>
     </van-popup>
   </div>
 
@@ -851,15 +1062,28 @@
       }
     ];
 
+    const stores = [
+      { id: "S001", name: "上海静安大悦城店", controllerId: "C1001", deviceId: "D1001" },
+      { id: "S002", name: "上海虹桥枢纽店", controllerId: "C1002", deviceId: "D1002" },
+      { id: "S003", name: "杭州西湖银泰店", controllerId: "C1003", deviceId: "D1003" },
+      { id: "S004", name: "南京新街口店", controllerId: "C1004", deviceId: "D1004" },
+      { id: "S005", name: "苏州中心店", controllerId: "C1005", deviceId: "D1005" }
+    ];
+
     let mode = "order";
     let selectedIssue = null;
+    let selectedStore = stores[0];
 
     const resultArea = document.getElementById("resultArea");
+    const storeField = document.getElementById("storeField");
+    const storeInput = document.getElementById("storeInput");
+    const storeMenu = document.getElementById("storeMenu");
     const orderField = document.getElementById("orderField");
     const issueField = document.getElementById("issueField");
     const orderInput = document.getElementById("orderInput");
     const issueInput = document.getElementById("issueInput");
-    const issueTimeInput = document.getElementById("issueTimeInput");
+    const issueTimeRangeInput = document.getElementById("issueTimeRangeInput");
+    const issueDaySwitch = document.getElementById("issueDaySwitch");
     const issueCategoryBar = document.getElementById("issueCategoryBar");
     const issueList = document.getElementById("issueList");
     const orderError = document.getElementById("orderError");
@@ -870,8 +1094,12 @@
     };
     let confirmedIssueStartTime = "";
     let confirmedIssueEndTime = "";
+    let selectedIssueDay = "today";
+    let draftIssueStartTime = "00:00";
+    let draftIssueEndTime = "00:00";
     let selectedIssueCategory = "全部";
     const issueCategories = ["全部", "咖啡机", "制冰机", "机械臂", "屏幕/KDS", "舱门灯光", "运营中心"];
+    const issueTimeRangeLimitMs = 2 * 24 * 60 * 60 * 1000;
 
     function statusPill(state) {
       if (state === "ok") return '<span class="pill green">正常</span>';
@@ -880,9 +1108,98 @@
       return '<span class="pill amber">待处理</span>';
     }
 
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getSelectedStore() {
+      if (selectedStore) return selectedStore;
+      const keyword = storeInput.value.trim().toLowerCase();
+      const matched = stores.find(store => `${store.name} ${store.id}`.toLowerCase().includes(keyword));
+      selectedStore = matched || stores[0];
+      storeInput.value = selectedStore.name;
+      renderStoreOptions();
+      return selectedStore;
+    }
+
+    function getFilteredStores(showAll = false) {
+      const keyword = storeInput.value.trim().toLowerCase();
+      if (showAll || !keyword) return stores;
+      return stores.filter(store => `${store.name} ${store.id}`.toLowerCase().includes(keyword));
+    }
+
+    function renderStoreOptions(showAll = false) {
+      const list = getFilteredStores(showAll);
+      storeMenu.innerHTML = list.length ? list.map(store => `
+        <button class="select-option ${selectedStore && selectedStore.id === store.id ? "active" : ""}" type="button" data-store-id="${store.id}">
+          ${escapeHtml(store.name)}
+        </button>
+      `).join("") : '<div class="empty-option">未匹配到门店</div>';
+      storeMenu.querySelectorAll(".select-option").forEach(option => {
+        option.addEventListener("click", () => {
+          selectedStore = stores.find(store => store.id === option.dataset.storeId);
+          storeInput.value = selectedStore.name;
+          storeField.classList.remove("open");
+          savedResults.order = null;
+          savedResults.issue = null;
+          renderStoreOptions();
+          renderSavedResult();
+        });
+      });
+    }
+
+    function openStoreMenu() {
+      renderStoreOptions(true);
+      storeField.classList.add("open");
+    }
+
+    function closeStoreMenu() {
+      storeField.classList.remove("open");
+      if (!selectedStore) {
+        getSelectedStore();
+      }
+    }
+
     function toDatetimeLocal(date) {
       const pad = value => String(value).padStart(2, "0");
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatHm(date) {
+      const pad = value => String(value).padStart(2, "0");
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function hmToMinutes(hm) {
+      const [hour, minute] = hm.split(":").map(Number);
+      return hour * 60 + minute;
+    }
+
+    function minutesToHm(totalMinutes) {
+      const safeMinutes = Math.max(0, Math.min(1439, Number(totalMinutes)));
+      const hour = Math.floor(safeMinutes / 60);
+      const minute = safeMinutes % 60;
+      return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    }
+
+    function nearestStepMinute(totalMinutes, mode = "floor") {
+      const safeMinutes = Math.max(0, Math.min(1439, Number(totalMinutes)));
+      const value = mode === "ceil" ? Math.ceil(safeMinutes / 5) * 5 : Math.floor(safeMinutes / 5) * 5;
+      return Math.max(0, Math.min(1439, value));
+    }
+
+    function buildTimeOptions(maxMinute) {
+      const max = nearestStepMinute(maxMinute);
+      const options = [];
+      for (let minute = 0; minute <= max; minute += 5) {
+        options.push(minutesToHm(minute));
+      }
+      return options.length ? options : ["00:00"];
     }
 
     function parseIssueTime(value) {
@@ -904,19 +1221,92 @@
       return `${formatIssueTime(start)} - ${formatIssueTime(end)}`;
     }
 
+    function getDayDate(day) {
+      const date = new Date();
+      if (day === "yesterday") date.setDate(date.getDate() - 1);
+      date.setHours(0, 0, 0, 0);
+      return date;
+    }
+
+    function getIssueDayBounds(day) {
+      const start = getDayDate(day);
+      const end = new Date(start);
+      if (day === "today") {
+        end.setTime(Date.now());
+      } else {
+        end.setHours(23, 59, 0, 0);
+      }
+      return { start, end };
+    }
+
+    function getTodayRecentRange(hours = 2) {
+      const end = new Date();
+      const start = new Date(end.getTime() - hours * 60 * 60 * 1000);
+      const todayStart = getDayDate("today");
+      if (start < todayStart) start.setTime(todayStart.getTime());
+      return { start, end };
+    }
+
+    function buildIssueDate(day, hm) {
+      const [hour, minute] = hm.split(":").map(Number);
+      const date = getDayDate(day);
+      date.setHours(hour, minute, 0, 0);
+      return date;
+    }
+
+    function getIssueMaxMinute(day) {
+      if (day === "today") {
+        const now = new Date();
+        return now.getHours() * 60 + now.getMinutes();
+      }
+      return 1439;
+    }
+
+    function getIssueMinDate() {
+      return new Date(Date.now() - issueTimeRangeLimitMs);
+    }
+
+    function getIssueMaxDate() {
+      return new Date();
+    }
+
+    function clampIssueDate(date) {
+      const minDate = getIssueMinDate();
+      const maxDate = getIssueMaxDate();
+      if (date < minDate) return minDate;
+      if (date > maxDate) return maxDate;
+      return date;
+    }
+
     function setIssueTimeRange(startDate, endDate) {
-      confirmedIssueStartTime = toDatetimeLocal(startDate);
-      confirmedIssueEndTime = toDatetimeLocal(endDate);
-      issueTimeInput.value = formatIssueTimeRange(confirmedIssueStartTime, confirmedIssueEndTime);
+      const start = clampIssueDate(startDate);
+      const end = clampIssueDate(endDate);
+      const safeStart = start <= end ? start : end;
+      const safeEnd = start <= end ? end : start;
+      const todayBounds = getIssueDayBounds("today");
+      const todayStart = todayBounds.start.getTime();
+      const tomorrowStart = todayStart + 24 * 60 * 60 * 1000;
+      selectedIssueDay = safeStart.getTime() >= todayStart && safeEnd.getTime() < tomorrowStart ? "today" : "yesterday";
+      confirmedIssueStartTime = toDatetimeLocal(safeStart);
+      confirmedIssueEndTime = toDatetimeLocal(safeEnd);
+      issueTimeRangeInput.value = `${formatHm(safeStart)} - ${formatHm(safeEnd)}`;
+      renderIssueDaySwitch();
     }
 
     function openTimePicker() {
       if (window.openVantTimePicker) {
         window.openVantTimePicker({
-          start: parseIssueTime(confirmedIssueStartTime),
-          end: parseIssueTime(confirmedIssueEndTime || toDatetimeLocal(new Date())),
+          start: confirmedIssueStartTime ? parseIssueTime(confirmedIssueStartTime) : null,
+          end: confirmedIssueEndTime ? parseIssueTime(confirmedIssueEndTime) : null,
+          day: selectedIssueDay
         });
       }
+    }
+
+    function renderIssueDaySwitch() {
+      issueDaySwitch.querySelectorAll(".day-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.day === selectedIssueDay);
+      });
     }
 
     function setMode(nextMode) {
@@ -952,7 +1342,7 @@
         return;
       }
       renderEmptyResult(mode === "order"
-        ? "请输入订单号后开始排查，系统会展示订单链路和状态流转。"
+        ? "请输入取单号后开始排查，系统会展示订单链路和状态流转。"
         : "请输入或选择故障现象后开始排查，系统会展示对应的自动排查结果。");
     }
 
@@ -1010,14 +1400,14 @@
       });
     }
 
-    function renderOrderResult(orderNo) {
+    function renderOrderResult(orderNo, store) {
       const steps = [
         {
           time: "10:31:00",
           state: "ok",
           title: "C 端 -> 云端",
           desc: `点单屏提交订单 ${orderNo}。`,
-          kv: [["订单记录", "新增订单，状态=待支付/待确认"], ["关键字段", "order_no、store_id、device_id、sku_list"]]
+          kv: [["门店", `${store.name}（${store.id}）`], ["订单记录", "新增订单，状态=待支付/待确认"], ["关键字段", "order_no、store_id、device_id、sku_list"]]
         },
         {
           time: "10:31:02",
@@ -1031,12 +1421,12 @@
           state: "ok",
           title: "云端 -> 中控机 MQTT",
           desc: "云端发布订单制作消息，中控机订阅并接收。",
-          kv: [["Topic", "store/S001/controller/C1001/order/create"], ["状态变化", "待制作 -> 已下发"]],
+          kv: [["Topic", `store/${store.id}/controller/${store.controllerId}/order/create`], ["状态变化", "待制作 -> 已下发"]],
           message: `{
   "msgType": "ORDER_CREATE",
   "orderNo": "${orderNo}",
-  "storeId": "S001",
-  "controllerId": "C1001",
+  "storeId": "${store.id}",
+  "controllerId": "${store.controllerId}",
   "source": "order_screen",
   "items": [{"sku": "latte_ice", "qty": 1}],
   "payStatus": "success"
@@ -1106,7 +1496,7 @@
               <span>订单 ${orderNo}</span>
               <span class="pill red">取餐失败</span>
             </div>
-            <div class="summary-text">云端订单、支付、订单状态变更正常；咖啡机制作完成；异常集中在机械臂取餐环节。</div>
+            <div class="summary-text">${store.name}（${store.id}）：云端订单、支付、订单状态变更正常；咖啡机制作完成；异常集中在机械臂取餐环节。</div>
           </div>
         </div>
         <div class="timeline">
@@ -1131,8 +1521,9 @@
       }
     }
 
-    function renderIssueResult(issue, timeRange) {
+    function renderIssueResult(issue, timeRange, store) {
       const html = `
+        <div class="kv"><div class="kv-key">门店</div><div>${store.name}（${store.id}）</div></div>
         <div class="kv"><div class="kv-key">排查时间</div><div>${formatIssueTimeRange(timeRange.start, timeRange.end)}</div></div>
         <div class="result-list">
           ${issue.checks.map(([name, state, desc, solution], index) => `
@@ -1160,6 +1551,28 @@
       btn.addEventListener("click", () => setMode(btn.dataset.mode));
     });
 
+    storeInput.addEventListener("focus", () => {
+      storeInput.select();
+      openStoreMenu();
+    });
+
+    storeInput.addEventListener("click", () => openStoreMenu());
+
+    storeInput.addEventListener("input", () => {
+      selectedStore = null;
+      savedResults.order = null;
+      savedResults.issue = null;
+      renderStoreOptions();
+      storeField.classList.add("open");
+      renderSavedResult();
+    });
+
+    document.addEventListener("click", event => {
+      if (!storeField.contains(event.target)) {
+        closeStoreMenu();
+      }
+    });
+
     issueInput.addEventListener("input", () => {
       const keyword = issueInput.value.trim().toLowerCase();
       if (selectedIssue && !`${selectedIssue.name} ${selectedIssue.module}`.toLowerCase().includes(keyword)) {
@@ -1173,10 +1586,22 @@
       clearFieldError(orderField);
     });
 
-    issueTimeInput.addEventListener("click", openTimePicker);
+    issueDaySwitch.querySelectorAll(".day-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedIssueDay = button.dataset.day;
+        const bounds = getIssueDayBounds(selectedIssueDay);
+        if (selectedIssueDay === "today") {
+          const range = getTodayRecentRange(2);
+          setIssueTimeRange(range.start, range.end);
+        } else {
+          setIssueTimeRange(bounds.start, bounds.end);
+        }
+      });
+    });
 
-    issueTimeInput.addEventListener("focus", () => {
-      issueTimeInput.blur();
+    issueTimeRangeInput.addEventListener("click", () => openTimePicker());
+    issueTimeRangeInput.addEventListener("focus", () => {
+      issueTimeRangeInput.blur();
       openTimePicker();
     });
 
@@ -1184,12 +1609,12 @@
       if (mode === "order") {
         const orderNo = orderInput.value.trim();
         if (!orderNo) {
-          showFieldError(orderField, "请输入订单号");
+          showFieldError(orderField, "请输入取单号");
           orderInput.focus();
           return;
         }
         clearFieldError(orderField);
-        renderOrderResult(orderNo);
+        renderOrderResult(orderNo, getSelectedStore());
         return;
       }
       const issue = selectedIssue;
@@ -1200,7 +1625,7 @@
       }
       selectedIssue = issue;
       clearFieldError(issueField);
-      renderIssueResult(issue, { start: confirmedIssueStartTime, end: confirmedIssueEndTime });
+      renderIssueResult(issue, { start: confirmedIssueStartTime, end: confirmedIssueEndTime }, getSelectedStore());
     });
 
     if (window.Vue && window.vant) {
@@ -1208,57 +1633,69 @@
       new Vue({
         el: "#vantTimePickerApp",
         data() {
-          const now = new Date();
           return {
             show: false,
-            step: "start",
-            currentDate: new Date(Date.now() - 30 * 60 * 1000),
-            draftStartDate: new Date(Date.now() - 30 * 60 * 1000),
-            minDate: new Date(now.getFullYear() - 1, 0, 1),
-            maxDate: new Date(now.getFullYear() + 1, 11, 31, 23, 59)
+            draftStartTime: "00:00",
+            draftEndTime: "00:00",
+            timeColumns: [[], []]
           };
         },
         computed: {
           pickerTitle() {
-            return this.step === "start" ? "选择开始时间" : "选择结束时间";
+            return "选择时间范围";
+          },
+          rangeText() {
+            return `${this.draftStartTime} - ${this.draftEndTime}`;
           }
         },
         methods: {
-          formatter(type, value) {
-            const unitMap = {
-              year: "年",
-              month: "月",
-              day: "日",
-              hour: "时",
-              minute: "分"
-            };
-            return `${value}${unitMap[type] || ""}`;
-          },
-          confirm(value) {
-            if (this.step === "start") {
-              this.draftStartDate = value;
-              this.currentDate = parseIssueTime(confirmedIssueEndTime || toDatetimeLocal(new Date()));
-              this.step = "end";
-              return;
-            }
+          confirm() {
             this.show = false;
-            const start = this.draftStartDate <= value ? this.draftStartDate : value;
-            const end = this.draftStartDate <= value ? value : this.draftStartDate;
+            const start = buildIssueDate(selectedIssueDay, this.draftStartTime);
+            const end = buildIssueDate(selectedIssueDay, this.draftEndTime);
             setIssueTimeRange(start, end);
+          },
+          onPickerChange(picker, values) {
+            const startValue = typeof values[0] === "string" ? values[0] : values[0].text;
+            const endValue = typeof values[1] === "string" ? values[1] : values[1].text;
+            this.draftStartTime = startValue;
+            this.draftEndTime = endValue;
           }
         },
         mounted() {
-          window.openVantTimePicker = range => {
-            this.step = "start";
-            this.draftStartDate = range.start;
-            this.currentDate = range.start;
+          window.openVantTimePicker = config => {
+            const fallback = getTodayRecentRange(2);
+            const startDate = config.start || fallback.start;
+            const endDate = config.end || fallback.end;
+            const maxMinute = getIssueMaxMinute(config.day || selectedIssueDay);
+            const options = buildTimeOptions(maxMinute);
+            this.timeColumns = [
+              { values: options },
+              { values: options }
+            ];
+            const startMinute = Math.min(nearestStepMinute(hmToMinutes(formatHm(startDate))), nearestStepMinute(maxMinute));
+            const endMinute = Math.min(nearestStepMinute(hmToMinutes(formatHm(endDate))), nearestStepMinute(maxMinute));
+            this.draftStartTime = minutesToHm(startMinute);
+            this.draftEndTime = minutesToHm(endMinute);
             this.show = true;
+            this.$nextTick(() => {
+              const picker = this.$refs.timePicker;
+              if (picker && picker.setIndexes) {
+                picker.setIndexes([
+                  Math.max(0, options.indexOf(this.draftStartTime)),
+                  Math.max(0, options.indexOf(this.draftEndTime))
+                ]);
+              }
+            });
           };
         }
       });
     }
 
-    setIssueTimeRange(new Date(Date.now() - 30 * 60 * 1000), new Date());
+    const initialIssueRange = getTodayRecentRange(2);
+    storeInput.value = selectedStore.name;
+    renderStoreOptions();
+    setIssueTimeRange(initialIssueRange.start, initialIssueRange.end);
     renderIssueCategories();
     renderIssueList();
     renderSavedResult();
