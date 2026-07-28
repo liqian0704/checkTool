@@ -105,6 +105,52 @@
       padding: 11px 12px 12px;
     }
 
+    .query-section .section-head {
+      padding-bottom: 10px;
+    }
+
+    .query-toggle {
+      border: 0;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-radius: 999px;
+      min-height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .query-summary {
+      display: none;
+      margin: 0 12px 11px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #344054;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .query-section.collapsed .query-summary {
+      display: block;
+    }
+
+    .query-section .section-body {
+      max-height: 720px;
+      overflow: hidden;
+      transition: max-height 0.24s ease, opacity 0.2s ease, padding-top 0.2s ease, padding-bottom 0.2s ease;
+    }
+
+    .query-section.collapsed .section-body {
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
     .pill {
       display: inline-flex;
       align-items: center;
@@ -480,6 +526,22 @@
       line-height: 1.35;
     }
 
+    .issue-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 20px;
+      margin-right: 6px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+
     .submit {
       width: 100%;
       min-height: 40px;
@@ -517,8 +579,9 @@
       gap: 8px;
       padding: 12px;
       border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid var(--line);
+      background: linear-gradient(135deg, #eef4ff 0%, #ffffff 88%);
+      border: 1px solid #cfe0ff;
+      border-left: 4px solid var(--blue);
     }
 
     .summary-title {
@@ -541,6 +604,14 @@
       display: grid;
       gap: 10px;
       margin-top: 12px;
+    }
+
+    .detail-title {
+      margin-top: 12px;
+      color: #344054;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.35;
     }
 
     .result-card {
@@ -761,10 +832,12 @@
       <p class="subtitle">按照取单号查看链路流转，或者按照故障现象的检查项自动排查结果。</p>
     </header>
 
-    <section class="section">
+    <section class="section query-section" id="querySection">
       <div class="section-head">
         <h2 class="section-title">查询区域</h2>
+        <button class="query-toggle" id="queryToggleBtn" type="button">收起</button>
       </div>
+      <div class="query-summary" id="querySummary">已选择查询条件</div>
       <div class="section-body">
         <div class="mode" role="tablist" aria-label="排查方式">
           <button class="mode-btn active" data-mode="order" type="button">取单号</button>
@@ -854,13 +927,13 @@
         module: "制冰机 / 中控机",
         conclusion: "重点查看制冰机连接、传感器反馈和出冰通道。",
         checks: [
-          ["制冰机电源线连接", "manual", "电源线、插排、适配器和接线端子是否连接正常，需要人工线下核查。", "检查电源线、插排、电源适配器和接线端子。"],
-          ["制冰机网线连接", "manual", "网线是否松动、接触不良或插错口，需要人工线下核查。", "检查制冰机网线、网口和交换机连接，重新插紧后刷新设备状态。"],
+          ["制冰机电源线连接", "manual", "电源线、插排、适配器和接线端子是否连接正常。", "检查电源线、插排、电源适配器和接线端子。"],
+          ["制冰机网线连接", "manual", "网线是否松动、接触不良或插错口。", "检查制冰机网线、网口和交换机连接，重新插紧后刷新设备状态。"],
           ["制冰机通讯状态", "bad", "已查询制冰机通讯状态，当前通讯异常。", "线上查询制冰机心跳、指令下发记录和设备回执；若持续无响应，再安排现场检查网络链路。"],
           ["制冰机工作状态", "bad", "已查询制冰机当前状态，设备未处于可正常出冰状态。", "线上查询制冰机是否在线、是否故障、是否缺水、冰仓是否满、是否正在制冰；若状态异常，按返回状态处理。"],
           ["制冰机传感器状态", "bad", "已查询制冰机传感器上报状态，当前存在异常上报。", "线上查询缺水、冰满/冰仓、出冰完成等传感器状态；如果状态与现场不一致，再安排人工核查传感器或反馈线。"],
-          ["传感器线路", "manual", "缺水、冰仓或出冰状态相关传感器线路是否异常，需要人工线下核查。", "检查缺水、冰仓、出冰完成等传感器线路。"],
-          ["出冰通道", "manual", "出冰通道是否堵冰或卡冰，需要人工线下核查。", "检查出冰口和出冰通道是否堵冰、卡冰；清理后重新测试出冰。"]
+          ["传感器线路", "manual", "缺水、冰仓或出冰状态相关传感器线路是否异常。", "检查缺水、冰仓、出冰完成等传感器线路。"],
+          ["出冰通道", "manual", "出冰通道是否堵冰或卡冰。", "检查出冰口和出冰通道是否堵冰、卡冰；清理后重新测试出冰。"]
         ]
       },
       {
@@ -868,8 +941,8 @@
         module: "制冰机 / 称重传感器",
         conclusion: "通常优先判断称重传感器读数异常。",
         checks: [
-          ["称重传感器状态", "manual", "读数存在漂移、跳变或零点异常，需要人工线下核查。", "重新校准称重传感器；仍异常时检查连接或更换传感器。"],
-          ["称重台状态", "manual", "称重台是否有异物、受力异常或杯子未放正，需要人工线下核查。", "清理称重台异物，并确认杯子完整压在称重台上。"]
+          ["称重传感器状态", "manual", "读数存在漂移、跳变或零点异常。", "重新校准称重传感器；仍异常时检查连接或更换传感器。"],
+          ["称重台状态", "manual", "称重台是否有异物、受力异常或杯子未放正。", "清理称重台异物，并确认杯子完整压在称重台上。"]
         ]
       },
       {
@@ -877,12 +950,23 @@
         module: "咖啡机 / 原料状态",
         conclusion: "重点排查吸奶管、奶路进气/堵塞、奶泵阀门和检测误报。",
         checks: [
-          ["吸奶管插入状态", "manual", "吸奶管是否插到底，需要人工线下核查。", "重新插好吸奶管，确认吸奶管插入奶袋底部并能接触到奶液。"],
-          ["奶管连接状态", "manual", "奶管是否弯折、脱落、漏气或接口松动，需要人工线下核查。", "检查奶管走线、接口和密封状态，重新插紧或更换异常奶管。"],
-          ["奶路进空气", "manual", "奶路是否进空气，需要人工线下核查。", "执行奶路排气/预充流程，直到管路内奶液连续稳定。"],
-          ["奶路堵塞", "manual", "奶路是否因奶液残留凝结导致堵塞，需要人工线下核查。", "执行奶路清洗流程；堵塞严重时拆检或更换相关管路。"],
-          ["奶泵/阀门状态", "bad", "已查询奶泵启动记录和阀门开合记录，当前存在异常。", "线上查询奶泵启动、阀门开合和出奶指令执行记录；异常时重试或安排检修。"],
-          ["液位/流量检测状态", "ok", "液位和流量检测有上报，暂未发现持续跳变。", "若现场有奶但仍误报奶罐空，清洁检测部件并重新校准阈值。"]
+          ["吸奶管插入状态", "manual", "吸奶管是否插到底。", "重新插好吸奶管，确认吸奶管插入奶袋底部并能接触到奶液。"],
+          ["奶管连接状态", "manual", "奶管是否弯折、脱落、漏气或接口松动。", "检查奶管走线、接口和密封状态，重新插紧或更换异常奶管。"],
+          ["奶路进空气", "manual", "奶路是否进空气。", "执行奶路排气/预充流程，直到管路内奶液连续稳定。"],
+          ["奶路堵塞", "manual", "奶路是否因奶液残留凝结导致堵塞。", "执行奶路清洗流程；堵塞严重时拆检或更换相关管路。"],
+          ["奶泵/阀门状态", "manual", "奶泵是否启动、阀门是否正常开合。", "检查奶泵运转声音、阀门开合动作和相关连接；异常时安排检修或更换部件。"],
+          ["是否检测到奶液进入管路", "manual", "奶液是否正常进入管路。", "检查吸奶管是否插到底、奶管是否进空气或堵塞，并确认管路内是否有连续奶液。"]
+        ]
+      },
+      {
+        name: "晨起首单、长时间停单后抽不上奶",
+        module: "咖啡机 / 奶路",
+        conclusion: "老版本固件长时间停机后可能出现奶路残留空气，导致首次启动气阻、回流、抽奶失败或明显偏弱。",
+        checks: [
+          ["咖博士固件版本", "manual", "咖啡机固件是否为最新版本。", "升级咖博士最新版本，优化咖啡机抽奶逻辑。"],
+          ["奶路排气和牛奶测试", "manual", "奶路是否存在空气残留或管路不通畅。", "执行奶路排气操作，并启动牛奶测试验证管路通畅度。"],
+          ["管路接头和奶管", "manual", "管路接头是否松动、奶管是否积垢老化或破损。", "紧固管路接头；奶管内壁积垢、老化或破损时直接更换奶管。"],
+          ["单向阀", "manual", "频繁故障点位是否存在单向阀异常。", "对频繁故障点位进行检修，必要时更换单向阀。"]
         ]
       },
       {
@@ -890,23 +974,21 @@
         module: "咖啡机 / 水路",
         conclusion: "重点排查水源、进水链路、水路进空气、泵阀执行和检测误报。",
         checks: [
-          ["水桶/水箱余量", "manual", "水桶或水箱是否真的没水，需要人工线下核查。", "补水或更换水桶后，再重新触发咖啡机水位刷新。"],
-          ["吸水管插入状态", "manual", "吸水管是否插到底，需要人工线下核查。", "重新插好吸水管，确认吸水管插入水桶/水箱底部。"],
-          ["进水管连接状态", "manual", "进水管是否弯折、脱落、未插紧或堵塞，需要人工线下核查。", "检查进水管走线、接口和通畅情况，重新插紧或更换异常管路。"],
-          ["过滤器/接头状态", "manual", "过滤器或接头是否堵塞，需要人工线下核查。", "清理或更换过滤器、接头，确认水可以正常进入咖啡机。"],
-          ["水路进空气", "manual", "水路是否进空气，需要人工线下核查。", "执行水路排气/预充流程，直到进水连续稳定。"],
-          ["水泵/进水阀状态", "bad", "已查询水泵和进水阀执行记录，当前存在异常。", "线上查询水泵启动、进水阀开合和进水指令执行记录；异常时重试或安排检修。"],
-          ["液位/流量传感器状态", "bad", "已查询液位/流量传感器状态，当前检测结果异常。", "清洁液位/流量检测部件并重新校准检测阈值。"]
+          ["水桶/水箱余量", "manual", "水桶或水箱是否真的没水。", "补水或更换水桶后，再重新触发咖啡机水位刷新。"],
+          ["吸水管插入状态", "manual", "吸水管是否插到底。", "重新插好吸水管，确认吸水管插入水桶/水箱底部。"],
+          ["进水管连接状态", "manual", "进水管是否弯折、脱落、未插紧或堵塞。", "检查进水管走线、接口和通畅情况，重新插紧或更换异常管路。"],
+          ["过滤器/接头状态", "manual", "过滤器或接头是否堵塞。", "清理或更换过滤器、接头，确认水可以正常进入咖啡机。"],
+          ["水路进空气", "manual", "水路是否进空气。", "执行水路排气/预充流程，直到进水连续稳定。"],
+          ["水泵/进水阀", "manual", "水泵是否启动、进水阀是否正常开合。", "检查水泵运转声音、进水阀开合动作和相关连接；异常时安排检修或更换部件。"],
+          ["是否检测到水进入管路", "manual", "水是否正常进入管路。", "检查吸水管、进水管、过滤器和接头，确认管路内是否有连续进水。"]
         ]
       },
       {
         name: "萃取错误",
         module: "咖啡机 / 萃取模块",
-        conclusion: "重点查看咖啡机萃取故障、咖啡豆/粉、研磨状态、水路压力、萃取参数和设备回执。",
+        conclusion: "重点查看咖啡豆/粉、萃取参数和设备回执。",
         checks: [
-          ["咖啡豆/粉余量", "manual", "咖啡豆或咖啡粉是否不足，需要人工线下核查。", "检查咖啡豆/粉余量，补充后重新执行制作。"],
-          ["研磨状态", "bad", "已查询研磨记录，当前研磨状态异常。", "线上查询研磨机启动、研磨完成和研磨超时记录；异常时检查研磨模块。"],
-          ["冲煮压力/水路状态", "bad", "已查询萃取过程压力或水路状态，当前存在异常。", "线上查询冲煮压力、流量和进水记录；异常时结合缺水、水路堵塞或泵阀状态排查。"],
+          ["咖啡豆/粉余量", "manual", "咖啡豆或咖啡粉是否不足。", "检查咖啡豆/粉余量，补充后重新执行制作。"],
           ["萃取参数配置", "ok", "已查询当前饮品萃取参数，配置未发现异常。", "核对粉量、水量、萃取时间、压力等参数是否符合配方要求。"],
           ["咖啡机制作回执", "bad", "咖啡机返回萃取失败回执。", "线上查询咖啡机制作指令回执和失败原因，按回执错误码处理。"]
         ]
@@ -916,12 +998,11 @@
         module: "机械臂 / 中控机",
         conclusion: "先确认咖啡是否制作完成，再看机械臂在线、取餐任务下发和可执行状态。",
         checks: [
-          ["咖啡是否制作完成", "ok", "咖啡机已回传制作完成。", "如果未制作完成，先处理咖啡机制作失败或完成状态未回传。"],
-          ["前序订单制作失败未清理数据", "bad", "前序异常订单状态或本地任务数据阻塞当前取餐。", "清理前序失败订单状态、本地任务队列和设备指令数据。"],
+          ["咖啡是否制作完成", "guide", "请查询订单链路，确认咖啡是否已经制作完成。", "切换到取单号排查，输入取单号查看订单状态、咖啡机制作回执和制作完成时间。"],
           ["机械臂是否在线", "ok", "机械臂当前在线。", "如果离线，检查控制器、电源、网络连接和本地机械臂服务。"],
           ["取餐任务是否下发给机械臂", "bad", "取餐任务未成功到达机械臂控制器。", "检查中控机到机械臂控制器的任务下发链路和接口返回。"],
           ["机械臂是否处于可执行状态", "bad", "已查询机械臂运行状态，当前不允许执行取餐任务。", "线上查询机械臂是否空闲、是否在原点/安全点、是否存在报警或急停状态；异常时先复位或解除阻断状态。"],
-          ["机械臂未回到原点/安全点", "manual", "机械臂当前位置和现场是否有阻挡，需要人工线下核查。", "确认现场无阻挡后执行复位/回原点。"]
+          ["机械臂未回到原点/安全点", "manual", "机械臂当前位置和现场是否有阻挡。", "确认现场无阻挡后执行复位/回原点。"]
         ]
       },
       {
@@ -929,30 +1010,26 @@
         module: "咖啡机 / 机械臂 / 中控机",
         conclusion: "重点查看杯托是否被占用、是否有异物、传感器是否误报、状态是否及时更新，以及上一单状态是否清理。",
         checks: [
-          ["上一杯没有被取走", "manual", "杯托上是否确实有上一杯咖啡未取走，需要人工线下核查。", "确认杯托上是否有上一杯未取走；取走后重新执行放杯流程。"],
-          ["杯托有异物", "manual", "杯托位置是否有异物阻挡，需要人工线下核查。", "清理杯托位置的异物后，重新执行放杯流程。"],
+          ["上一杯没有被取走", "manual", "杯托上是否确实有上一杯咖啡未取走。", "确认杯托上是否有上一杯未取走；取走后重新执行放杯流程。"],
+          ["杯托有异物", "manual", "杯托位置是否有异物阻挡。", "清理杯托位置的异物后，重新执行放杯流程。"],
           ["杯托到位/占用传感器误报", "bad", "已查询杯托到位/占用传感器状态，当前存在疑似误报。", "线上查询杯托到位和占用传感器上报；如果现场为空但仍上报占用，检查传感器或反馈线路。"],
-          ["上一单状态没有清理", "bad", "已查询上一单状态，存在未清理的杯托占用状态残留。", "清理上一单异常状态、本地任务队列和杯托占用状态后，重新执行放杯流程。"]
+          ["上一单状态没有清理", "guide", "请查询上一单订单链路，确认是否存在杯托占用状态残留。", "切换到取单号排查，输入上一单取单号查看订单状态、杯托占用状态和状态清理记录。"]
         ]
       },
       {
         name: "正常取餐，运营中心显示制作完成未取",
         module: "订单状态 / 中控机 / 云端",
-        conclusion: "重点查看取餐完成事件、订单状态回写、云端状态同步和运营中心展示是否一致。",
+        conclusion: "引导通过订单链路查看取餐完成事件和订单状态流转。",
         checks: [
-          ["取餐完成事件", "bad", "已查询取餐完成事件，当前未查询到有效取餐完成记录。", "线上查询取餐柜、机械臂或中控机是否产生取餐完成事件；缺失时检查取餐检测和事件上报链路。"],
-          ["中控机订单状态回写", "bad", "已查询中控机订单状态回写记录，当前未成功回写已取餐状态。", "线上查询中控机是否把订单状态从制作完成未取更新为已取餐，并查看接口返回结果。"],
-          ["云端订单状态", "bad", "已查询云端订单状态，当前仍停留在制作完成未取。", "线上查询订单状态字段和状态更新时间；如果中控机已回写但云端未更新，检查云端状态更新接口和消息消费。"]
+          ["根据订单查询", "guide", "请根据订单查询链路，确认取餐完成事件和订单状态是否已更新。", "切换到取单号排查，输入取单号查看取餐完成事件、中控机订单状态回写和云端订单状态。"]
         ]
       },
       {
         name: "KDS运营中心重启不生效",
         module: "KDS / 工控机",
-        conclusion: "重点查询 KDS 服务、订单同步、版本状态和本地操作记录。",
+        conclusion: "重点查询 KDS 服务状态。",
         checks: [
-          ["KDS 服务", "bad", "KDS 进程状态异常。", "查看 KDS 服务状态和最近重启记录。"],
-          ["订单同步", "ok", "订单同步链路有记录。", "若未同步，查看云端/中控机是否向 KDS 同步订单。"],
-          ["版本状态", "ok", "版本状态正常。", "如版本异常，查询当前版本和最新版本。"]
+          ["KDS 服务", "bad", "KDS 进程状态异常。", "查看 KDS 服务状态和最近重启记录。"]
         ]
       },
       {
@@ -961,17 +1038,16 @@
         conclusion: "运营侧重点看应用进程状态和当前版本是否最新。",
         checks: [
           ["点单屏应用进程", "bad", "点单屏应用未正常运行或启动后卡死。", "重启点单屏应用进程；仍白屏时查看崩溃日志。"],
-          ["版本更新状态", "bad", "当前版本低于最新发布版本。", "查询当前版本和最新版本，不是最新版本则更新并重启。"]
+          ["软件版本", "manual", "点单屏软件版本是否需要更新。", "进入运维部署面板，在 KDS 程序中找到对应店铺，执行点单屏软件版本更新，更新完成后重启点单屏应用。"]
         ]
       },
       {
         name: "菜单屏黑屏",
         module: "菜单屏 / 屏幕硬件",
-        conclusion: "先排查连接问题，再查看工控机是否识别到菜单屏，最后判断是否需要现场检修。",
+        conclusion: "先排查连接问题，再判断是否需要现场检修。",
         checks: [
-          ["连接问题", "manual", "电源、HDMI/屏线或信号源连接是否异常，需要人工线下核查。", "检查电源线、适配器、插排、HDMI/屏线和信号源。"],
-          ["工控机屏幕识别状态", "bad", "已查询工控机显示设备识别状态，当前未识别到菜单屏。", "线上查询工控机是否识别到外接菜单屏、是否存在显示输出；未识别时检查连接或重启显示服务。"],
-          ["疑似硬件故障", "manual", "平台无法直接确认屏幕硬件故障，需要人工线下核查。", "连接检查无异常但仍黑屏时，创建现场检修单。"]
+          ["连接问题", "manual", "电源、HDMI/屏线或信号源连接是否异常。", "检查电源线、适配器、插排、HDMI/屏线和信号源。"],
+          ["疑似硬件故障", "manual", "平台无法直接确认屏幕硬件故障。", "连接检查无异常但仍黑屏时，创建现场检修单。"]
         ]
       },
       {
@@ -979,8 +1055,8 @@
         module: "屏幕资源 / 配置",
         conclusion: "检查图片资源地址和是否配置图片。",
         checks: [
-          ["图片资源地址", "bad", "图片资源地址不可访问或返回异常。", "检查图片资源地址、CDN/文件服务和访问权限。"],
-          ["是否配置图片", "bad", "该位置未查询到已配置的图片资源。", "补充或修正图片配置，并确认已应用到对应设备。"]
+          ["图片资源地址", "manual", "图片资源地址是否正确。", "检查图片资源地址是否填写正确、是否能正常访问，以及对应图片是否已上传。"],
+          ["是否配置图片", "manual", "该位置是否已经配置图片。", "检查运营配置中是否已配置图片；未配置时补充图片配置，并确认已应用到对应设备。"]
         ]
       },
       {
@@ -988,8 +1064,8 @@
         module: "屏幕连接 / 分辨率识别",
         conclusion: "开发总结指向视频数据线松动导致分辨率识别异常。",
         checks: [
-          ["视频数据线连接状态", "manual", "视频数据线是否松动或接触不良，需要人工线下核查。", "重新插好 HDMI/视频数据线，确认连接稳定。"],
-          ["屏幕分辨率识别状态", "bad", "识别分辨率与实际屏幕不一致。", "重新识别屏幕分辨率；仍异常时重启显示服务或设备。"]
+          ["视频数据线连接状态", "manual", "视频数据线是否松动或接触不良。", "重新插好 HDMI/视频数据线，确认连接稳定。"],
+          ["屏幕分辨率识别状态", "bad", "识别分辨率与实际屏幕不一致。", "设置为当前屏幕对应的正确分辨率，保存后重启显示服务或设备。"]
         ]
       },
       {
@@ -997,10 +1073,10 @@
         module: "舱门 / 门控 / 传感器",
         conclusion: "重点排查线路、螺丝松动、异物和传感器。",
         checks: [
-          ["线路连接状态", "manual", "控制线、反馈线或接线端子是否松动，需要人工线下核查。", "检查舱门控制线、反馈线和接线端子。"],
-          ["舱门螺丝松动", "manual", "固定螺丝或结构件是否松动，需要人工线下核查。", "现场紧固舱门螺丝和结构件。"],
-          ["舱门处有异物", "manual", "是否有异物阻挡，需要人工线下核查。", "如果有异物，清理舱门轨道、门缝和升降路径。"],
-          ["传感器状态", "bad", "限位或到位传感器反馈异常。", "检查上/下限位传感器和反馈线。"]
+          ["线路连接状态", "manual", "控制线、反馈线或接线端子是否松动。", "检查舱门控制线、反馈线和接线端子。"],
+          ["舱门螺丝松动", "manual", "固定螺丝或结构件是否松动。", "现场紧固舱门螺丝和结构件。"],
+          ["舱门处有异物", "manual", "是否有异物阻挡。", "如果有异物，清理舱门轨道、门缝和升降路径。"],
+          ["传感器", "manual", "限位或到位传感器是否异常。", "检查上/下限位传感器、安装位置和反馈线。"]
         ]
       },
       {
@@ -1012,8 +1088,8 @@
           ["灯光控制指令是否下发", "ok", "云端已生成灯光电源控制指令，并下发到中控机。", "若未下发，检查运营中心操作记录、云端控制接口返回和指令下发记录。"],
           ["中控机是否执行灯光控制", "bad", "中控机收到灯光控制指令后未完成本地执行。", "线上查询中控机指令接收、任务执行和本地返回结果。"],
           ["PLC/继电器输出状态", "bad", "已查询 PLC/继电器输出状态，当前未确认控制输出成功。", "线上查询 PLC 指令执行结果和继电器输出状态；无输出时检查 PLC 通讯和控制程序。"],
-          ["灯光电源连接状态", "manual", "电源线、插头或接线端子是否松动，需要人工线下核查。", "检查灯光电源线、插头和接线端子。"],
-          ["灯具状态", "manual", "灯具本体是否损坏，需要人工线下核查。", "电源和控制正常但仍不亮时，安排现场检查灯具。"]
+          ["灯光电源连接状态", "manual", "电源线、插头或接线端子是否松动。", "检查灯光电源线、插头和接线端子。"],
+          ["灯具状态", "manual", "灯具本体是否损坏。", "电源和控制正常但仍不亮时，安排现场检查灯具。"]
         ]
       },
       {
@@ -1030,22 +1106,18 @@
       {
         name: "提前出奶",
         module: "咖啡机 / 配方 / 制作流程",
-        conclusion: "重点查看出奶指令时机和配方步骤配置。",
+        conclusion: "已有明确解决方案，按既有方案联系开发执行脚本。",
         checks: [
-          ["出奶指令时机", "bad", "出奶指令早于配方步骤要求时间触发。", "检查制作流程中的出奶指令触发时机。"],
-          ["配方步骤配置", "bad", "配方中的出奶步骤顺序或时间配置异常。", "核对饮品配方步骤并重新发布配方。"]
+          ["执行既有解决脚本", "todo", "该问题已有明确解决方案。", "联系开发按已有解决方案执行脚本，执行完成后重新验证出奶时机是否正常。"]
         ]
       },
       {
         name: "洗过机，又弹要求洗机",
         module: "咖啡机 / 清洗状态",
-        conclusion: "重点查看清洗是否完成、清洗方式是否一致、清洗记录是否回写，以及云端和咖啡机清洗状态是否一致。",
+        conclusion: "重点查看清洗是否完成、清洗方式是否一致。",
         checks: [
           ["咖啡机清洗完成状态", "bad", "已查询咖啡机清洗状态，当前未确认清洗完成。", "线上查询咖啡机清洗流程是否执行完成；未完成时重新执行完整清洗流程。"],
-          ["清洗记录回写状态", "bad", "已查询清洗记录，当前未查询到有效清洗完成记录。", "线上查询咖啡机到中控机、云端的清洗完成回写记录；缺失时检查状态回写链路。"],
-          ["清洗方式是否一致", "bad", "已查询系统要求的清洗方式和实际完成的清洗方式，当前不一致。", "线上查询系统设置的清洗方式和咖啡机实际完成的清洗方式；不一致时按要求的清洗方式重新执行。"],
-          ["云端清洗状态同步", "bad", "已查询云端清洗状态，当前仍标记为需要洗机。", "线上刷新云端清洗状态；如果咖啡机已完成清洗但云端未更新，检查同步任务和接口返回。"],
-          ["清洗触发规则", "ok", "已查询洗机规则，当前规则配置正常。", "确认洗机间隔、杯数阈值或时间阈值配置是否正确，避免刚清洗后又被规则重新命中。"]
+          ["清洗方式是否一致", "bad", "已查询系统要求的清洗方式和实际完成的清洗方式，当前不一致。", "线上查询系统设置的清洗方式和咖啡机实际完成的清洗方式；不一致时按要求的清洗方式重新执行。"]
         ]
       },
       {
@@ -1058,6 +1130,57 @@
           ["中控机闭店执行状态", "bad", "已查询中控机闭店执行记录，当前未完成闭店执行。", "线上查询中控机是否收到闭店指令、是否执行闭店流程、是否返回执行结果。"],
           ["未完成订单状态", "ok", "当前未查询到阻断闭店的未完成订单。", "线上查询是否存在待制作、制作中、待取餐或异常未处理订单；存在时先处理订单再闭店。"],
           ["门店营业状态", "bad", "已查询门店营业状态，当前仍未变更为闭店状态。", "线上刷新门店营业状态；如果闭店链路已完成但状态未更新，检查状态同步任务和缓存。"]
+        ]
+      },
+      {
+        name: "压盖时杯子频繁打翻",
+        module: "压盖机构 / 杯托 / 机械臂",
+        conclusion: "优先排查落盖位置偏差与压盖同轴度，再校准机械臂 XY 轴对齐。",
+        checks: [
+          ["落盖位置偏差", "manual", "落盖位置是否偏离杯口中心。", "先校准落盖工位，确保落盖位置与压盖工位同轴，避免杯子压盖瞬间受力不均被带倒。"],
+          ["压盖同轴度", "manual", "压盖下压中心是否与杯口中心同轴。", "检查压盖工位和落盖工位是否同轴；不同轴时先调整工位位置，再重新测试压盖。"],
+          ["机械臂 XY 轴对齐", "manual", "机械臂放杯位置是否与落盖/压盖工位对齐。", "在落盖工位校准完成后，重新校准机械臂 XY 轴对齐，确保杯子放置中心与压盖中心一致。"]
+        ]
+      },
+      {
+        name: "压盖不紧",
+        module: "机械臂 / 压盖机构 / 杯盖",
+        conclusion: "按 XY 轴对齐、杯子/盖子规格和下压动作参数排查。",
+        checks: [
+          ["XY 轴是否对齐", "manual", "盖子与机械臂是否同轴。", "校准 XY 轴对齐；如果盖子与机械臂不同轴，仅调整 Z 轴无法保证受力均匀，容易出现单边压不紧。"],
+          ["杯子/盖子规格", "manual", "杯口是否变形、盖子规格是否匹配。", "更换标准杯子和标准杯盖后重新测试，排除杯口变形或盖子规格不符导致的压合间隙异常。"],
+          ["下压动作参数", "manual", "Z 轴下压速度或压合动作是否导致盖子回弹。", "降低 Z 轴下压速度，或新增前压后压分步压合动作，减少冲击力导致的盖子回弹。"]
+        ]
+      },
+      {
+        name: "机械臂频繁压停",
+        module: "机械臂 / 点位 / 现场环境",
+        conclusion: "按点位偏差、行程过压和动作单一三个方向排查。",
+        checks: [
+          ["点位偏差", "manual", "XY 轴不同轴或落盖位置偏移。", "重新校准落盖位置与压盖点位。"],
+          ["行程过压", "manual", "Z 轴下压行程过深，可能触发过载保护。", "回调 Z 轴终点，以盖子恰好盖紧为标准。"],
+          ["动作单一", "manual", "单次下压冲击力过大。", "新增前压后压分步动作，降低瞬间负载。"]
+        ]
+      },
+      {
+        name: "夹杯不准",
+        module: "机械臂 / 夹具 / 杯托",
+        conclusion: "优先重标 TCP，再检查夹爪、零点和台面补偿。",
+        checks: [
+          ["TCP 标定", "manual", "机械臂 TCP 是否偏移。", "优先重新标定 TCP，确认夹爪中心与杯子中心对齐。"],
+          ["夹爪松动/胶垫磨损", "manual", "夹爪是否松动、胶垫是否磨损。", "检查夹爪固定状态和胶垫磨损情况；松动时紧固，磨损时更换胶垫。"],
+          ["零点偏移", "manual", "机械臂零点是否轻微偏移。", "检查机械臂零点位置；如存在轻微偏移，重新校准零点。"],
+          ["用户坐标补偿", "manual", "台面不平是否导致夹杯位置偏差。", "台面不平时开启用户坐标补偿，并重新验证夹杯位置。"]
+        ]
+      },
+      {
+        name: "机械臂抖动、速度不稳",
+        module: "机械臂 / 运动参数 / 机构",
+        conclusion: "按加速度参数、关节螺丝和供电波动排查。",
+        checks: [
+          ["加速度参数", "manual", "机械臂加速度参数是否过高。", "降低加速度参数，观察机械臂运行是否恢复平稳。"],
+          ["关节螺丝", "manual", "机械臂关节螺丝是否松动。", "检查并紧固机械臂关节螺丝。"],
+          ["供电是否波动", "manual", "机械臂供电是否存在波动。", "检查机械臂供电电压、电源线和电源模块，确认供电稳定。"]
         ]
       }
     ];
@@ -1075,6 +1198,9 @@
     let selectedStore = stores[0];
 
     const resultArea = document.getElementById("resultArea");
+    const querySection = document.getElementById("querySection");
+    const queryToggleBtn = document.getElementById("queryToggleBtn");
+    const querySummary = document.getElementById("querySummary");
     const storeField = document.getElementById("storeField");
     const storeInput = document.getElementById("storeInput");
     const storeMenu = document.getElementById("storeMenu");
@@ -1105,6 +1231,8 @@
       if (state === "ok") return '<span class="pill green">正常</span>';
       if (state === "bad") return '<span class="pill red">异常</span>';
       if (state === "manual") return '<span class="pill gray">请人工核查</span>';
+      if (state === "guide") return '<span class="pill amber">需查询订单</span>';
+      if (state === "todo") return '<span class="pill amber">联系开发</span>';
       return '<span class="pill amber">待处理</span>';
     }
 
@@ -1346,6 +1474,32 @@
         : "请输入或选择故障现象后开始排查，系统会展示对应的自动排查结果。");
     }
 
+    function getQuerySummaryText() {
+      const store = getSelectedStore();
+      if (mode === "order") {
+        const orderNo = orderInput.value.trim();
+        return `门店：${store.name}；排查方式：取单号；取单号：${orderNo || "未输入"}`;
+      }
+      return `门店：${store.name}；排查方式：故障现象；故障现象：${selectedIssue ? `${getIssueCode(selectedIssue)} ${selectedIssue.name}` : "未选择"}`;
+    }
+
+    function setQueryCollapsed(collapsed) {
+      querySection.classList.toggle("collapsed", collapsed);
+      queryToggleBtn.textContent = collapsed ? "展开" : "收起";
+      if (collapsed) {
+        querySummary.textContent = getQuerySummaryText();
+      }
+    }
+
+    function scrollToPageTop() {
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+      window.setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 80);
+    }
+
     function getIssueCategory(issue) {
       const text = `${issue.name} ${issue.module}`;
       if (text.includes("运营中心") || text.includes("订单状态") || text.includes("自动开店") || text.includes("闭店")) return "运营中心";
@@ -1355,6 +1509,11 @@
       if (text.includes("舱门") || text.includes("灯光")) return "舱门灯光";
       if (text.includes("咖啡机") || text.includes("萃取") || text.includes("洗机") || text.includes("出奶")) return "咖啡机";
       return "运营中心";
+    }
+
+    function getIssueCode(issue) {
+      const index = issues.findIndex(item => item.name === issue.name);
+      return `故障${String(index + 1).padStart(3, "0")}`;
     }
 
     function renderIssueCategories() {
@@ -1388,7 +1547,7 @@
       const list = getFilteredIssues();
       issueList.innerHTML = list.length ? list.map(item => `
         <button class="issue-card ${selectedIssue && selectedIssue.name === item.name ? "active" : ""}" type="button" data-name="${item.name}">
-          <div class="issue-card-name">${item.name}</div>
+          <div class="issue-card-name"><span class="issue-code">${getIssueCode(item)}</span>${item.name}</div>
         </button>
       `).join("") : '<div class="empty-option">未匹配到故障现象</div>';
       issueList.querySelectorAll(".issue-card").forEach(card => {
@@ -1499,6 +1658,7 @@
             <div class="summary-text">${store.name}（${store.id}）：云端订单、支付、订单状态变更正常；咖啡机制作完成；异常集中在机械臂取餐环节。</div>
           </div>
         </div>
+        <div class="detail-title">链路明细</div>
         <div class="timeline">
           ${steps.map(step => `
             <div class="step">
@@ -1522,9 +1682,29 @@
     }
 
     function renderIssueResult(issue, timeRange, store) {
+      const totalCount = issue.checks.length;
+      const badCount = issue.checks.filter(([, state]) => state === "bad").length;
+      const manualCount = issue.checks.filter(([, state]) => state === "manual").length;
+      const guideCount = issue.checks.filter(([, state]) => state === "guide").length;
+      const resultState = badCount > 0 ? "bad" : manualCount > 0 ? "manual" : guideCount > 0 ? "guide" : "ok";
+      const resultText = badCount > 0
+        ? `共 ${totalCount} 个检查项，发现 ${badCount} 项异常${manualCount > 0 ? `，${manualCount} 项需要人工核查` : ""}${guideCount > 0 ? `，${guideCount} 项需查询订单` : ""}。`
+        : manualCount > 0
+          ? `共 ${totalCount} 个检查项，${manualCount} 项需要人工核查${guideCount > 0 ? `，${guideCount} 项需查询订单` : ""}。`
+          : guideCount > 0
+            ? `共 ${totalCount} 个检查项，${guideCount} 项需查询订单。`
+            : `共 ${totalCount} 个检查项，未发现异常。`;
       const html = `
-        <div class="kv"><div class="kv-key">门店</div><div>${store.name}（${store.id}）</div></div>
-        <div class="kv"><div class="kv-key">排查时间</div><div>${formatIssueTimeRange(timeRange.start, timeRange.end)}</div></div>
+        <div class="summary">
+          <div class="summary-main">
+            <div class="summary-title">
+              <span><span class="issue-code">${getIssueCode(issue)}</span>${issue.name}</span>
+              ${statusPill(resultState)}
+            </div>
+            <div class="summary-text">${store.name}（${store.id}）：${resultText}</div>
+          </div>
+        </div>
+        <div class="detail-title">逐项检查</div>
         <div class="result-list">
           ${issue.checks.map(([name, state, desc, solution], index) => `
             <div class="result-card">
@@ -1548,17 +1728,29 @@
     }
 
     document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      btn.addEventListener("click", () => {
+        setQueryCollapsed(false);
+        setMode(btn.dataset.mode);
+      });
+    });
+
+    queryToggleBtn.addEventListener("click", () => {
+      setQueryCollapsed(!querySection.classList.contains("collapsed"));
     });
 
     storeInput.addEventListener("focus", () => {
+      setQueryCollapsed(false);
       storeInput.select();
       openStoreMenu();
     });
 
-    storeInput.addEventListener("click", () => openStoreMenu());
+    storeInput.addEventListener("click", () => {
+      setQueryCollapsed(false);
+      openStoreMenu();
+    });
 
     storeInput.addEventListener("input", () => {
+      setQueryCollapsed(false);
       selectedStore = null;
       savedResults.order = null;
       savedResults.issue = null;
@@ -1574,6 +1766,7 @@
     });
 
     issueInput.addEventListener("input", () => {
+      setQueryCollapsed(false);
       const keyword = issueInput.value.trim().toLowerCase();
       if (selectedIssue && !`${selectedIssue.name} ${selectedIssue.module}`.toLowerCase().includes(keyword)) {
         selectedIssue = null;
@@ -1583,6 +1776,7 @@
     });
 
     orderInput.addEventListener("input", () => {
+      setQueryCollapsed(false);
       clearFieldError(orderField);
     });
 
@@ -1615,6 +1809,8 @@
         }
         clearFieldError(orderField);
         renderOrderResult(orderNo, getSelectedStore());
+        setQueryCollapsed(true);
+        scrollToPageTop();
         return;
       }
       const issue = selectedIssue;
@@ -1626,6 +1822,8 @@
       selectedIssue = issue;
       clearFieldError(issueField);
       renderIssueResult(issue, { start: confirmedIssueStartTime, end: confirmedIssueEndTime }, getSelectedStore());
+      setQueryCollapsed(true);
+      scrollToPageTop();
     });
 
     if (window.Vue && window.vant) {
