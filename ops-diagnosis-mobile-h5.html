@@ -1566,14 +1566,16 @@
           state: "ok",
           title: "C 端 -> 云端",
           desc: `点单屏提交订单 ${orderNo}。`,
-          kv: [["门店", `${store.name}（${store.id}）`], ["订单记录", "新增订单，状态=待支付/待确认"], ["关键字段", "order_no、store_id、device_id、sku_list"]]
+          kv: [["门店", `${store.name}（${store.id}）`], ["订单记录", "新增订单，状态=待支付/待确认"], ["关键字段", "order_no、store_id、device_id、sku_list"]],
+          solution: "订单已正常创建，无需处理，继续查看后续支付和制作链路。"
         },
         {
           time: "10:31:02",
           state: "ok",
           title: "云端推进订单状态",
           desc: "支付成功后，订单状态更新并准备下发。",
-          kv: [["状态变化", "待支付 -> 已支付/待制作"], ["关键字段", "pay_status=success、order_status=paid_wait_make"]]
+          kv: [["状态变化", "待支付 -> 已支付/待制作"], ["关键字段", "pay_status=success、order_status=paid_wait_make"]],
+          solution: "支付和订单状态推进正常，无需处理，继续查看订单下发链路。"
         },
         {
           time: "10:31:03",
@@ -1581,6 +1583,7 @@
           title: "云端 -> 中控机 MQTT",
           desc: "云端发布订单制作消息，中控机订阅并接收。",
           kv: [["Topic", `store/${store.id}/controller/${store.controllerId}/order/create`], ["状态变化", "待制作 -> 已下发"]],
+          solution: "消息已正常下发，无需处理；如后续未接单，再检查中控机订阅和本地服务。",
           message: `{
   "msgType": "ORDER_CREATE",
   "orderNo": "${orderNo}",
@@ -1596,35 +1599,40 @@
           state: "ok",
           title: "中控机接收订单",
           desc: "中控机收到订单消息，写入本地订单和本地任务队列。",
-          kv: [["本地记录", "本地订单新增；本地任务状态=待制作"], ["回写云端", "接单 ACK=成功"]]
+          kv: [["本地记录", "本地订单新增；本地任务状态=待制作"], ["回写云端", "接单 ACK=成功"]],
+          solution: "中控机接单正常，无需处理，继续查看 KDS 和设备制作链路。"
         },
         {
           time: "10:31:05",
           state: "ok",
           title: "中控机 -> KDS",
           desc: "中控机把订单同步到 KDS，用于展示或推进制作状态。",
-          kv: [["KDS记录", "新增制作任务，状态=待制作"], ["关键字段", "order_no、drink_name、cup_no、task_status"]]
+          kv: [["KDS记录", "新增制作任务，状态=待制作"], ["关键字段", "order_no、drink_name、cup_no、task_status"]],
+          solution: "KDS 同步正常，无需处理；如 KDS 不展示订单，再检查 KDS 服务和订单同步记录。"
         },
         {
           time: "10:31:20",
           state: "ok",
           title: "中控机 -> 咖啡机",
           desc: "中控机下发制作指令，咖啡机接收。",
-          kv: [["设备记录", "咖啡机指令记录新增"], ["设备回执", "已接收制作指令"]]
+          kv: [["设备记录", "咖啡机指令记录新增"], ["设备回执", "已接收制作指令"]],
+          solution: "咖啡机已接收制作指令，无需处理，继续查看制作完成回执。"
         },
         {
           time: "10:32:08",
           state: "ok",
           title: "咖啡机 -> 中控机",
           desc: "咖啡机回传制作完成。",
-          kv: [["状态变化", "制作中 -> 制作完成/待取餐"], ["关键字段", "make_status=done、order_status=wait_pickup"]]
+          kv: [["状态变化", "制作中 -> 制作完成/待取餐"], ["关键字段", "make_status=done、order_status=wait_pickup"]],
+          solution: "咖啡制作已完成，无需处理，继续查看取餐联动和机械臂链路。"
         },
         {
           time: "10:32:10",
           state: "ok",
           title: "中控机 -> PLC/舱门",
           desc: "中控机触发取餐前联动动作，例如舱门、灯光或取餐口准备。",
-          kv: [["设备记录", "PLC 指令记录新增"], ["设备回执", "PLC 已执行取餐准备动作"]]
+          kv: [["设备记录", "PLC 指令记录新增"], ["设备回执", "PLC 已执行取餐准备动作"]],
+          solution: "取餐前联动正常，无需处理，继续查看机械臂取餐任务。"
         },
         {
           time: "10:32:21",
@@ -1632,6 +1640,7 @@
           title: "中控机 -> 机械臂",
           desc: "取餐任务下发后，机械臂未完成取餐。",
           kv: [["状态变化", "待取餐 -> 取餐失败"], ["异常字段", "robot_status=not_arrived_safe_point"]],
+          solution: "优先检查机械臂是否在线、是否在原点/安全点、是否存在报警或急停；确认现场无阻挡后执行复位/回原点，再重试取餐任务。",
           message: `{
   "msgType": "ROBOT_PICKUP",
   "orderNo": "${orderNo}",
@@ -1645,7 +1654,8 @@
           state: "warn",
           title: "中控机 -> 云端回写",
           desc: "中控机把取餐失败结果回写到云端，订单进入待处理状态。",
-          kv: [["状态变化", "待取餐 -> 取餐失败"], ["异常记录", "新增机械臂取餐失败记录"]]
+          kv: [["状态变化", "待取餐 -> 取餐失败"], ["异常记录", "新增机械臂取餐失败记录"]],
+          solution: "根据机械臂异常处理结果更新订单；如果现场已处理完成，可重新触发取餐或按运营流程转人工处理。"
         }
       ];
       const html = `
@@ -1655,7 +1665,7 @@
               <span>订单 ${orderNo}</span>
               <span class="pill red">取餐失败</span>
             </div>
-            <div class="summary-text">${store.name}（${store.id}）：云端订单、支付、订单状态变更正常；咖啡机制作完成；异常集中在机械臂取餐环节。</div>
+            <div class="summary-text">${store.name}（${store.id}）：发现 1 个异常节点，异常发生在机械臂取餐环节，取餐任务下发后机械臂未完成取餐。</div>
           </div>
         </div>
         <div class="detail-title">链路明细</div>
@@ -1670,6 +1680,7 @@
                   <div class="kv"><div class="kv-key">${key}</div><div>${value}</div></div>
                 `).join("")}
                 ${step.message ? `<div class="message">${step.message}</div>` : ""}
+                <div class="solution"><b>处理方式：</b>${step.solution}</div>
               </div>
             </div>
           `).join("")}
