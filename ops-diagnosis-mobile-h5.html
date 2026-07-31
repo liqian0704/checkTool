@@ -7,1907 +7,377 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vant@2.12/lib/index.css">
   <style>
     :root {
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #172033;
-      --muted: #667085;
-      --line: #e4e9f2;
-      --blue: #246bfe;
-      --blue-soft: #eef4ff;
-      --green: #0f9f6e;
-      --green-soft: #eaf8f1;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #ecfdf3;
       --red: #d92d20;
-      --red-soft: #fff0ee;
-      --amber: #b7791f;
-      --amber-soft: #fff7e8;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --red-soft: #fef3f2;
+      --amber: #b54708;
+      --amber-soft: #fffaeb;
+      --text: #101828;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --page: #f5f7fb;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      background: var(--bg);
+      min-width: 320px;
       color: var(--text);
+      background: var(--page);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
     }
-
-    button, input {
-      font: inherit;
-    }
-
-    .app {
-      min-height: 100vh;
-      padding: 8px 12px 22px;
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
-    .top {
-      background: linear-gradient(135deg, #eaf2ff 0%, #ffffff 68%);
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .page { max-width: 560px; margin: 0 auto; padding: 14px 14px 28px; }
+    .app-header {
+      padding: 10px 11px 10px;
       border: 1px solid #d7e4ff;
+      border-left: 4px solid var(--blue);
       border-radius: 12px;
-      box-shadow: 0 8px 22px rgba(36, 107, 254, 0.10);
-      padding: 10px 12px;
-      margin-bottom: 3px;
-      position: relative;
-      overflow: hidden;
+      color: var(--text);
+      background: #fff;
     }
-
-    .top::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: var(--blue);
-    }
-
-    .title {
-      margin: 0;
-      font-size: 18px;
-      line-height: 1.25;
-      letter-spacing: 0;
-    }
-
-    .subtitle {
-      margin: 3px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .section {
-      background: var(--card);
+    .title { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 800; letter-spacing: 0; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .content { padding: 8px 0 0; }
+    .panel {
+      margin-bottom: 8px;
+      overflow: visible;
       border: 1px solid var(--line);
       border-radius: 12px;
-      box-shadow: var(--shadow);
-      overflow: visible;
-      margin-bottom: 8px;
+      background: #fff;
     }
-
     .section-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 11px 12px 0;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 0 12px;
     }
-
-    .section-title {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.3;
-    }
-
-    .section-body {
-      padding: 11px 12px 12px;
-    }
-
-    .query-section .section-head {
-      padding-bottom: 10px;
-    }
-
+    .section-title { margin: 0; font-size: 14px; line-height: 1.3; font-weight: 800; }
     .query-toggle {
       border: 0;
-      background: var(--blue-soft);
-      color: var(--blue);
-      border-radius: 999px;
+      min-width: 40px;
       min-height: 28px;
-      padding: 0 10px;
+      padding: 0 8px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: var(--blue-soft);
       font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
+      font-weight: 700;
     }
-
+    .query-body { padding: 0 12px 12px; }
+    #querySection.collapsed .query-body { display: none; }
     .query-summary {
       display: none;
-      margin: 0 12px 11px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      background: #f8fafc;
-      color: #344054;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.45;
-    }
-
-    .query-section.collapsed .query-summary {
-      display: block;
-    }
-
-    .query-section .section-body {
-      max-height: 720px;
+      margin: 0 12px 10px;
+      padding: 10px 10px 9px;
       overflow: hidden;
-      transition: max-height 0.24s ease, opacity 0.2s ease, padding-top 0.2s ease, padding-bottom 0.2s ease;
+      border-radius: 10px;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #eaecf0;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: normal;
     }
-
-    .query-section.collapsed .section-body {
-      max-height: 0;
-      opacity: 0;
-      padding-top: 0;
-      padding-bottom: 0;
+    #querySection.collapsed .query-summary { display: block; }
+    .summary-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
     }
-
-    .pill {
+    .summary-item {
       display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 24px;
-      padding: 3px 8px;
-      border-radius: 999px;
+      gap: 3px;
+      align-items: baseline;
       font-size: 12px;
       font-weight: 700;
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-
-    .pill.blue { color: var(--blue); background: var(--blue-soft); border-color: #cad9ff; }
-    .pill.green { color: var(--green); background: var(--green-soft); border-color: #c7ead8; }
-    .pill.red { color: var(--red); background: var(--red-soft); border-color: #ffd0cc; }
-    .pill.amber { color: var(--amber); background: var(--amber-soft); border-color: #ffe0a3; }
-    .pill.gray { color: #475467; background: #f2f4f7; border-color: #e4e7ec; }
-
-    .mode {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
-      margin: 0 0 10px;
-      padding: 3px;
-      background: #eef2f7;
-      border-radius: 10px;
-    }
-
-    .mode-btn {
-      border: 0;
-      background: transparent;
       color: #344054;
-      border-radius: 8px;
-      min-height: 34px;
-      font-weight: 700;
-      cursor: pointer;
+    }
+    .summary-item strong { color: #101828; }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #edf1f7;
+    }
+    .mode-btn {
       position: relative;
+      min-height: 34px;
+      border: 0;
+      border-radius: 7px;
+      color: #344054;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 750;
     }
-
-    .mode-btn.active {
-      color: var(--blue);
-      background: #fff;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    }
-
+    .mode-btn.active { color: var(--blue); background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
     .mode-btn.active::after {
       content: "";
       position: absolute;
-      left: 18%;
-      right: 18%;
+      left: 22%;
+      right: 22%;
       bottom: 0;
       height: 3px;
-      border-radius: 999px;
+      border-radius: 3px 3px 0 0;
       background: var(--blue);
     }
-
-    .field {
-      position: relative;
-      display: grid;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    label {
-      color: #344054;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
+    .field { position: relative; margin-top: 12px; }
+    .field.hidden { display: none; }
+    .field label { display: block; margin-bottom: 6px; color: #1d2939; font-size: 13px; font-weight: 700; }
+    .required { margin-right: 3px; color: var(--red); }
     input {
       width: 100%;
-      min-height: 38px;
+      height: 40px;
+      outline: none;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 0 12px;
+      padding: 0 11px;
+      color: #1d2939;
       background: #fff;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
+      font-size: 14px;
     }
-
-    input::placeholder {
-      color: #98a2b3;
-      font-size: 13px;
-    }
-
-    input:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(36, 107, 254, 0.12);
-    }
-
-    input[readonly] {
-      cursor: pointer;
-      background: #fff;
-    }
-
-    .field.error input {
-      border-color: var(--red);
-      box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.10);
-    }
-
-    .field-error {
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .10); }
+    input::placeholder { color: #98a2b3; }
+    .field.error input { border-color: var(--red); }
+    .field-error { display: none; margin-top: 5px; color: var(--red); font-size: 12px; }
+    .field.error .field-error { display: block; }
+    .select-field { position: relative; }
+    .select-field input { padding-right: 68px; }
+    .store-clear {
+      position: absolute;
+      top: 28px;
+      right: 37px;
       display: none;
-      color: var(--red);
-      font-size: 12px;
-      line-height: 1.45;
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 50%;
+      color: #667085;
+      background: #eaecf0;
+      font-size: 16px;
+      line-height: 18px;
     }
-
-    .field.error .field-error {
-      display: block;
-    }
-
-    .select-field {
-      position: relative;
-      z-index: 5;
-    }
-
-    .select-field.open {
-      z-index: 20;
-    }
-
-    .select-wrap {
-      position: relative;
-    }
-
-    .select-wrap input {
-      padding-right: 34px;
-    }
-
+    .select-field.focused.has-value .store-clear { display: block; }
     .select-arrow {
       position: absolute;
-      right: 11px;
-      top: 50%;
+      top: 41px;
+      right: 14px;
       width: 8px;
       height: 8px;
-      border-right: 1.8px solid #667085;
-      border-bottom: 1.8px solid #667085;
-      transform: translateY(-65%) rotate(45deg);
+      border-right: 1.5px solid #667085;
+      border-bottom: 1.5px solid #667085;
+      transform: translateY(-50%) rotate(45deg);
       pointer-events: none;
     }
-
-    .select-field.open .select-arrow {
-      transform: translateY(-30%) rotate(225deg);
-    }
-
+    .select-field.open .select-arrow { transform: translateY(-25%) rotate(225deg); }
     .select-menu {
       position: absolute;
+      z-index: 20;
+      top: calc(100% + 4px);
       left: 0;
       right: 0;
-      top: calc(100% + 4px);
-      max-height: 188px;
-      overflow: auto;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
       display: none;
-      padding: 4px;
-    }
-
-    .select-field.open .select-menu {
-      display: grid;
-      gap: 2px;
-    }
-
-    .select-option {
-      width: 100%;
-      min-height: 36px;
-      border: 0;
+      max-height: 190px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-      padding: 7px 9px;
-      text-align: left;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.35;
-      cursor: pointer;
-    }
-
-    .select-option.active {
-      background: var(--blue-soft);
-      color: var(--blue);
-    }
-
-    .select-option:active {
-      background: #e8eefc;
-    }
-
-    .option {
-      padding: 11px 12px;
-      border-bottom: 1px solid #edf1f7;
-      cursor: pointer;
-    }
-
-    .option:last-child {
-      border-bottom: 0;
-    }
-
-    .option-name {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .option-meta {
-      margin-top: 4px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.35;
-    }
-
-    .empty-option {
-      padding: 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .category-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-
-    .time-panel {
-      display: grid;
-      gap: 6px;
-    }
-
-    .time-inline {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 8px;
-      align-items: center;
-    }
-
-    .day-switch {
-      display: inline-flex;
-      gap: 4px;
-      align-items: center;
-      padding: 2px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: #f8fafc;
-      width: fit-content;
-    }
-
-    .day-btn {
-      min-height: 28px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: #344054;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      padding: 0 10px;
-    }
-
-    .day-btn.active {
-      border-color: transparent;
-      background: var(--blue-soft);
-      color: var(--blue);
-      box-shadow: 0 1px 3px rgba(36, 107, 254, 0.10);
-    }
-
-    .time-range-input {
-      text-align: center;
-      font-weight: 800;
-    }
-
-    .time-sheet {
-      padding: 10px 12px 12px;
+      box-shadow: 0 8px 20px rgba(16, 24, 40, .12);
       background: #fff;
     }
-
-    .time-sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .time-sheet-title {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .time-sheet-action {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 800;
-      padding: 5px 2px;
-      cursor: pointer;
-    }
-
-    .time-sheet-action.primary {
-      color: var(--blue);
-    }
-
-    .time-sheet-body {
-      display: grid;
-      gap: 8px;
-      padding: 0 2px 6px;
-    }
-
-    .time-picker-labels {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 2px 0 2px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .category-scroll::-webkit-scrollbar {
-      display: none;
-    }
-
+    .select-field.open .select-menu { display: block; }
+    .select-option { display: block; width: 100%; min-height: 40px; border: 0; border-bottom: 1px solid #f2f4f7; padding: 0 11px; color: #344054; background: #fff; text-align: left; font-size: 13px; }
+    .select-option:last-child { border-bottom: 0; }
+    .select-option.active { color: var(--blue); background: var(--blue-soft); font-weight: 650; }
+    .empty-option { padding: 12px; color: var(--muted); font-size: 13px; }
+    .time-row { display: none; }
+    .time-group { margin-top: 12px; }
+    .time-group label { display: block; margin-bottom: 6px; color: #1d2939; font-size: 13px; font-weight: 700; }
+    .day-switch { display: flex; height: 40px; padding: 3px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+    .day-btn { flex: 1; border: 0; border-radius: 5px; color: #667085; background: transparent; font-size: 13px; }
+    .day-btn.active { color: var(--blue); background: var(--blue-soft); font-weight: 650; }
+    #issueTimeRangeInput { min-width: 0; color: #344054; font-size: 13px; }
+    .category-bar { display: flex; gap: 7px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .category-bar::-webkit-scrollbar { display: none; }
     .category-btn {
       flex: 0 0 auto;
-      min-height: 28px;
+      height: 29px;
       border: 1px solid var(--line);
       border-radius: 999px;
       padding: 0 10px;
+      color: #475467;
       background: #fff;
-      color: #344054;
       font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
     }
-
-    .category-btn.active {
-      border-color: #bfd2ff;
-      background: var(--blue-soft);
-      color: var(--blue);
-    }
-
+    .category-btn.active { border-color: #bfd2ff; color: var(--blue); background: var(--blue-soft); }
     .issue-list {
       display: grid;
-      gap: 6px;
-      max-height: 190px;
-      overflow: auto;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      max-height: 128px;
+      margin-top: 10px;
+      overflow-y: auto;
+      align-content: start;
       padding-right: 2px;
+      overscroll-behavior: contain;
     }
-
     .issue-card {
-      width: 100%;
+      min-height: 42px;
       border: 1px solid var(--line);
       border-radius: 8px;
+      padding: 7px;
+      color: #344054;
       background: #fff;
-      padding: 9px 10px;
       text-align: left;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .issue-card.active {
-      border-color: var(--blue);
-      background: var(--blue-soft);
-      box-shadow: 0 0 0 3px rgba(36, 107, 254, 0.10);
-    }
-
-    .issue-card-name {
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 12px;
       line-height: 1.35;
     }
-
-    .issue-code {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 20px;
-      margin-right: 6px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 800;
-      vertical-align: 1px;
-      white-space: nowrap;
-    }
-
-    .submit {
+    .issue-card.active { border-color: var(--blue); background: var(--blue-soft); color: #1d4ed8; }
+    .issue-card-name { display: flex; align-items: flex-start; gap: 5px; }
+    .issue-code { flex: 0 0 auto; color: var(--blue); font-size: 11px; font-weight: 700; }
+    .search-btn {
       width: 100%;
-      min-height: 40px;
+      height: 42px;
+      margin-top: 14px;
       border: 0;
-      border-radius: 9px;
-      background: var(--blue);
+      border-radius: 8px;
       color: #fff;
+      background: var(--blue);
       font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
+      font-weight: 700;
     }
-
-    .submit:active {
-      transform: translateY(1px);
-    }
-
-    .result-empty {
-      padding: 28px 16px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 14px;
-      line-height: 1.6;
-      border: 1px dashed #cbd5e1;
-      border-radius: 12px;
-      background: #f8fafc;
-    }
-
-    .summary {
-      display: grid;
-      gap: 10px;
-    }
-
-    .summary-main {
-      display: grid;
-      gap: 8px;
-      padding: 12px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #eef4ff 0%, #ffffff 88%);
-      border: 1px solid #cfe0ff;
-      border-left: 4px solid var(--blue);
-    }
-
-    .summary-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .summary-text {
-      color: #344054;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .result-list {
-      display: grid;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .detail-title {
-      margin-top: 12px;
-      color: #344054;
-      font-size: 13px;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .result-card {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-      padding: 12px;
-    }
-
-    .result-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .result-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .result-index {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid #bfd2ff;
-      font-size: 12px;
-      font-weight: 800;
-      flex: 0 0 auto;
-    }
-
-    .result-name {
-      font-size: 14px;
-      font-weight: 800;
-      line-height: 1.35;
-      min-width: 0;
-    }
-
-    .result-desc {
-      color: #344054;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .solution {
-      margin-top: 8px;
-      padding: 9px;
-      background: #f8fafc;
-      border-radius: 8px;
-      color: #344054;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .manual-note {
-      margin-top: 8px;
-      padding: 9px;
-      background: #f8fafc;
-      border: 1px dashed #f43f5e;
-      border-radius: 8px;
-      color: #b42318;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .timeline {
-      display: grid;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .step {
-      display: grid;
-      grid-template-columns: 62px minmax(0, 1fr);
-      gap: 10px;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-    }
-
-    .step-time {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.4;
-      padding-top: 2px;
-    }
-
-    .step-title {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 800;
-      line-height: 1.35;
-      margin-bottom: 6px;
-    }
-
-    .step-desc {
-      color: #344054;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .kv {
-      display: grid;
-      grid-template-columns: 74px minmax(0, 1fr);
-      gap: 6px;
-      margin-top: 7px;
-      color: #344054;
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .kv-key {
-      color: var(--muted);
-    }
-
-    .message {
-      margin-top: 8px;
-      padding: 9px;
-      border-radius: 8px;
-      background: #101828;
-      color: #dbeafe;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .picker-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .picker-title {
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    #vantTimePickerApp .van-popup--bottom {
-      left: 50%;
-      width: min(calc(100vw - 24px), 560px);
-      max-width: min(calc(100vw - 24px), 560px);
-      transform: translateX(-50%);
-      border-radius: 16px 16px 0 0;
-      overflow: hidden;
-    }
-
-    #vantTimePickerApp .time-sheet {
-      width: 100%;
-      max-width: 100%;
-      overflow: hidden;
-    }
-
-    #vantTimePickerApp .van-picker {
-      width: 100%;
-      max-width: 100%;
-      overflow: hidden;
-    }
-
-    #vantTimePickerApp .van-picker__columns {
-      width: 100%;
-      max-width: 100%;
-    }
-
-    #vantTimePickerApp .van-picker__toolbar {
-      height: 48px;
-    }
-
-    #vantTimePickerApp .van-picker__title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    #vantTimePickerApp .van-picker__cancel,
-    #vantTimePickerApp .van-picker__confirm {
-      font-size: 15px;
-      font-weight: 800;
-      padding: 0 16px;
-    }
-
-    #vantTimePickerApp .van-picker__confirm { color: var(--blue); }
-
-    #vantTimePickerApp .van-picker-column__item {
-      font-size: 15px;
-    }
-
-    .hidden { display: none !important; }
-
+    .result-panel { padding-bottom: 12px; }
+    .result-panel .section-head { padding-bottom: 0; }
+    #resultArea { padding: 0 12px; }
+    .result-empty { padding: 24px 12px; border: 1px dashed #cbd5e1; border-radius: 8px; color: var(--muted); background: #fafcff; font-size: 13px; line-height: 1.55; text-align: center; }
+    .summary { margin-bottom: 12px; border: 1px solid #cfe0ff; border-left: 4px solid var(--blue); border-radius: 10px; background: #f7faff; }
+    .summary-main { padding: 11px 12px; }
+    .summary-title, .result-top, .step-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .summary-title { color: #1d2939; font-size: 14px; font-weight: 750; line-height: 1.4; }
+    .summary-meta { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 8px; }
+    .summary-meta-item { display: flex; gap: 4px; color: #475467; font-size: 12px; }
+    .summary-meta-label { color: #98a2b3; }
+    .summary-text { margin-top: 8px; color: #475467; font-size: 13px; line-height: 1.55; }
+    .pill { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 22px; border: 1px solid transparent; border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 650; line-height: 20px; white-space: nowrap; }
+    .pill.green { border-color: #c7ead8; color: var(--green); background: var(--green-soft); }
+    .pill.red { border-color: #ffd0cc; color: var(--red); background: var(--red-soft); }
+    .pill.gray { border-color: #e4e7ec; color: #475467; background: #f2f4f7; }
+    .pill.amber { border-color: #ffe0a3; color: var(--amber); background: var(--amber-soft); }
+    .detail-title { margin: 14px 0 8px; color: #344054; font-size: 14px; font-weight: 800; }
+    .timeline { display: grid; gap: 10px; position: relative; padding-left: 0; }
+    .step { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .step-time { padding-top: 2px; color: #667085; font-size: 12px; }
+    .step-title { margin-bottom: 8px; color: #1d2939; font-size: 14px; font-weight: 750; line-height: 1.35; }
+    .kv { display: grid; grid-template-columns: 58px 1fr; gap: 6px; margin-top: 5px; color: #475467; font-size: 13px; line-height: 1.5; }
+    .kv-key { color: #98a2b3; }
+    .message { margin-top: 8px; overflow-x: auto; border-radius: 7px; padding: 8px; color: #344054; background: #f2f4f7; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+    .solution { margin-top: 8px; border-radius: 7px; padding: 8px 9px; color: #344054; background: #f8fafc; font-size: 13px; line-height: 1.5; }
+    .solution b { color: var(--blue); }
+    .result-list { display: grid; gap: 8px; }
+    .result-card { border: 1px solid var(--line); border-radius: 8px; padding: 11px; background: #fff; }
+    .result-title { display: flex; align-items: flex-start; gap: 7px; color: #1d2939; font-size: 14px; font-weight: 750; line-height: 1.4; }
+    .result-index { display: inline-grid; flex: 0 0 auto; width: 20px; height: 20px; place-items: center; border-radius: 50%; color: var(--blue); background: var(--blue-soft); font-size: 11px; }
+    .result-name { padding-top: 1px; }
+    .result-desc { margin-top: 8px; color: #475467; font-size: 13px; line-height: 1.5; }
+    .time-sheet { border-radius: 14px 14px 0 0; overflow: hidden; }
+    .time-sheet-title { padding: 15px 16px 5px; color: #1d2939; font-size: 16px; font-weight: 750; text-align: center; }
+    .time-range-preview { padding: 5px 16px 12px; color: #667085; font-size: 13px; text-align: center; }
     @media (max-width: 360px) {
-      .app { padding: 8px 10px 20px; }
-      .title { font-size: 17px; }
-      .issue-list { max-height: 160px; }
-      .step { grid-template-columns: 1fr; }
-      .step-time { font-weight: 700; }
+      .page { padding-left: 10px; padding-right: 10px; }
+      .app-header { padding-left: 10px; padding-right: 10px; }
+      .issue-list { grid-template-columns: 1fr; }
+      .time-row { grid-template-columns: 1fr; gap: 0; }
+      .time-group + .time-group { margin-top: 9px; }
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header class="top">
+  <main class="page">
+    <header class="app-header">
       <h1 class="title">运营排查工具</h1>
       <p class="subtitle">按照取单号查看链路流转，或者按照故障现象的检查项自动排查结果。</p>
     </header>
 
-    <section class="section query-section" id="querySection">
-      <div class="section-head">
-        <h2 class="section-title">查询区域</h2>
-        <button class="query-toggle" id="queryToggleBtn" type="button">收起</button>
-      </div>
-      <div class="query-summary" id="querySummary">已选择查询条件</div>
-      <div class="section-body">
-        <div class="mode" role="tablist" aria-label="排查方式">
-          <button class="mode-btn active" data-mode="order" type="button">取单号</button>
-          <button class="mode-btn" data-mode="issue" type="button">故障现象</button>
+    <div class="content">
+      <section class="panel" id="querySection">
+        <div class="section-head">
+          <h2 class="section-title">查询区域</h2>
+          <button class="query-toggle" id="queryToggleBtn" type="button">收起</button>
         </div>
-
-        <div class="field select-field" id="storeField">
-          <label for="storeInput">门店</label>
-          <div class="select-wrap">
-            <input id="storeInput" placeholder="请输入门店名称搜索" autocomplete="off">
-            <span class="select-arrow"></span>
+        <div class="query-summary" id="querySummary"></div>
+        <div class="query-body">
+          <div class="mode-switch">
+            <button class="mode-btn active" data-mode="order" type="button">取单号</button>
+            <button class="mode-btn" data-mode="issue" type="button">故障现象</button>
           </div>
-          <div class="select-menu" id="storeMenu"></div>
-        </div>
 
-        <div class="field" id="orderField">
-          <label for="orderInput">取单号</label>
-          <input id="orderInput" placeholder="请输入取单号" autocomplete="off">
-          <div class="field-error" id="orderError">请输入取单号</div>
-        </div>
+          <div class="field select-field" id="storeField">
+            <label for="storeInput">门店名称</label>
+            <input id="storeInput" autocomplete="off" placeholder="请输入门店名称">
+            <button class="store-clear" id="storeClearBtn" type="button" aria-label="清除门店">×</button>
+            <span class="select-arrow"></span>
+            <div class="select-menu" id="storeMenu"></div>
+          </div>
 
-        <div class="field hidden" id="issueField">
-          <label class="hidden">排查时间范围（最近两天）</label>
-          <div class="time-panel hidden">
-            <div class="time-inline">
-              <div class="day-switch" id="issueDaySwitch" aria-label="日期切换">
-                <button class="day-btn active" type="button" data-day="today">今天</button>
-                <button class="day-btn" type="button" data-day="yesterday">昨天</button>
+          <div class="field" id="orderField">
+            <label for="orderInput"><span class="required">*</span>取单号</label>
+            <input id="orderInput" placeholder="请输入4位取单号" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="4">
+            <div class="field-error" id="orderError">请输入取单号</div>
+          </div>
+
+          <div class="field hidden" id="issueField">
+            <label for="issueInput">故障现象</label>
+            <input id="issueInput" placeholder="支持故障名称或故障编号搜索" autocomplete="off">
+            <div class="field-error" id="issueError">请选择故障现象</div>
+            <div class="category-bar" id="issueCategoryBar"></div>
+            <div class="issue-list" id="issueList"></div>
+            <div class="time-row">
+              <div class="time-group">
+                <label>日期</label>
+                <div class="day-switch" id="issueDaySwitch">
+                  <button class="day-btn active" data-day="today" type="button">今天</button>
+                  <button class="day-btn" data-day="yesterday" type="button">昨天</button>
+                </div>
               </div>
-              <input class="time-range-input" id="issueTimeRangeInput" readonly autocomplete="off" aria-label="时间范围">
+              <div class="time-group">
+                <label for="issueTimeRangeInput">时间范围</label>
+                <input id="issueTimeRangeInput" readonly aria-label="时间范围">
+              </div>
             </div>
           </div>
-          <label for="issueInput">搜索故障现象</label>
-          <input id="issueInput" placeholder="输入关键词搜索" autocomplete="off">
-          <div class="field-error" id="issueError">请选择故障现象</div>
-          <label>故障分类</label>
-          <div class="category-scroll" id="issueCategoryBar"></div>
-          <label>故障现象</label>
-          <div class="issue-list" id="issueList"></div>
+
+          <button class="search-btn" id="searchBtn" type="button">开始排查</button>
         </div>
+      </section>
 
-        <button class="submit" id="searchBtn" type="button">开始排查</button>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h2 class="section-title">查询结果</h2>
-      </div>
-      <div class="section-body" id="resultArea">
-        <div class="result-empty">请选择排查方式并输入条件，点击“开始排查”后展示结果。</div>
-      </div>
-    </section>
+      <section class="panel result-panel">
+        <div class="section-head">
+          <h2 class="section-title">查询结果</h2>
+        </div>
+        <div id="resultArea"></div>
+      </section>
+    </div>
   </main>
 
   <div id="vantTimePickerApp">
     <van-popup v-model="show" position="bottom" round>
       <div class="time-sheet">
-        <div class="time-sheet-head">
-          <button class="time-sheet-action" type="button" @click="show = false">取消</button>
-          <div class="time-sheet-title">选择时间范围</div>
-          <button class="time-sheet-action primary" type="button" @click="confirm">确定</button>
-        </div>
-        <div class="time-sheet-body">
-          <div class="time-picker-labels">
-            <span>开始时间</span>
-            <span>结束时间</span>
-          </div>
-          <van-picker
-            ref="timePicker"
-            :columns="timeColumns"
-            :show-toolbar="false"
-            :visible-item-count="5"
-            @change="onPickerChange"
-          ></van-picker>
-        </div>
+        <div class="time-sheet-title">{{ pickerTitle }}</div>
+        <div class="time-range-preview">{{ rangeText }}</div>
+        <van-picker ref="timePicker" :columns="timeColumns" show-toolbar @change="onPickerChange" @cancel="show = false" @confirm="confirm"></van-picker>
       </div>
     </van-popup>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/vant@2.12/lib/vant.min.js"></script>
-  <script>
-    const issues = [
-      {
-        name: "制冰机不出冰",
-        module: "制冰机 / 中控机",
-        conclusion: "重点查看制冰机连接、传感器反馈和出冰通道。",
-        checks: [
-          ["制冰机电源线连接", "manual", "电源线、插排、适配器和接线端子是否连接正常。", "检查电源线、插排、电源适配器和接线端子。"],
-          ["制冰机网线连接", "manual", "网线是否松动、接触不良或插错口。", "检查制冰机网线、网口和交换机连接，重新插紧后刷新设备状态。"],
-          ["制冰机通讯状态", "bad", "已查询制冰机通讯状态，当前通讯异常。", "线上查询制冰机心跳、指令下发记录和设备回执；若持续无响应，再安排现场检查网络链路。"],
-          ["制冰机工作状态", "bad", "已查询制冰机当前状态，设备未处于可正常出冰状态。", "线上查询制冰机是否在线、是否故障、是否缺水、冰仓是否满、是否正在制冰；若状态异常，按返回状态处理。"],
-          ["制冰机传感器状态", "bad", "已查询制冰机传感器上报状态，当前存在异常上报。", "线上查询缺水、冰满/冰仓、出冰完成等传感器状态；如果状态与现场不一致，再安排人工核查传感器或反馈线。"],
-          ["传感器线路", "manual", "缺水、冰仓或出冰状态相关传感器线路是否异常。", "检查缺水、冰仓、出冰完成等传感器线路。"],
-          ["出冰通道", "manual", "出冰通道是否堵冰或卡冰。", "检查出冰口和出冰通道是否堵冰、卡冰；清理后重新测试出冰。"]
-        ]
-      },
-      {
-        name: "出冰称重负数",
-        module: "制冰机 / 称重传感器",
-        conclusion: "通常优先判断称重传感器读数异常。",
-        checks: [
-          ["称重传感器状态", "manual", "读数存在漂移、跳变或零点异常。", "重新校准称重传感器；仍异常时检查连接或更换传感器。"],
-          ["称重台状态", "manual", "称重台是否有异物、受力异常或杯子未放正。", "清理称重台异物，并确认杯子完整压在称重台上。"]
-        ]
-      },
-      {
-        name: "提示咖啡机奶罐空，实际奶袋有奶",
-        module: "咖啡机 / 原料状态",
-        conclusion: "重点排查吸奶管、奶路进气/堵塞、奶泵阀门和检测误报。",
-        checks: [
-          ["吸奶管插入状态", "manual", "吸奶管是否插到底。", "重新插好吸奶管，确认吸奶管插入奶袋底部并能接触到奶液。"],
-          ["奶管连接状态", "manual", "奶管是否弯折、脱落、漏气或接口松动。", "检查奶管走线、接口和密封状态，重新插紧或更换异常奶管。"],
-          ["奶路进空气", "manual", "奶路是否进空气。", "执行奶路排气/预充流程，直到管路内奶液连续稳定。"],
-          ["奶路堵塞", "manual", "奶路是否因奶液残留凝结导致堵塞。", "执行奶路清洗流程；堵塞严重时拆检或更换相关管路。"],
-          ["奶泵/阀门状态", "manual", "奶泵是否启动、阀门是否正常开合。", "检查奶泵运转声音、阀门开合动作和相关连接；异常时安排检修或更换部件。"],
-          ["是否检测到奶液进入管路", "manual", "奶液是否正常进入管路。", "检查吸奶管是否插到底、奶管是否进空气或堵塞，并确认管路内是否有连续奶液。"]
-        ]
-      },
-      {
-        name: "晨起首单、长时间停单后抽不上奶",
-        module: "咖啡机 / 奶路",
-        conclusion: "老版本固件长时间停机后可能出现奶路残留空气，导致首次启动气阻、回流、抽奶失败或明显偏弱。",
-        checks: [
-          ["咖博士固件版本", "manual", "咖啡机固件是否为最新版本。", "升级咖博士最新版本，优化咖啡机抽奶逻辑。"],
-          ["奶路排气和牛奶测试", "manual", "奶路是否存在空气残留或管路不通畅。", "执行奶路排气操作，并启动牛奶测试验证管路通畅度。"],
-          ["管路接头和奶管", "manual", "管路接头是否松动、奶管是否积垢老化或破损。", "紧固管路接头；奶管内壁积垢、老化或破损时直接更换奶管。"],
-          ["单向阀", "manual", "频繁故障点位是否存在单向阀异常。", "对频繁故障点位进行检修，必要时更换单向阀。"]
-        ]
-      },
-      {
-        name: "咖啡机缺水",
-        module: "咖啡机 / 水路",
-        conclusion: "重点排查水源、进水链路、水路进空气、泵阀执行和检测误报。",
-        checks: [
-          ["水桶/水箱余量", "manual", "水桶或水箱是否真的没水。", "补水或更换水桶后，再重新触发咖啡机水位刷新。"],
-          ["吸水管插入状态", "manual", "吸水管是否插到底。", "重新插好吸水管，确认吸水管插入水桶/水箱底部。"],
-          ["进水管连接状态", "manual", "进水管是否弯折、脱落、未插紧或堵塞。", "检查进水管走线、接口和通畅情况，重新插紧或更换异常管路。"],
-          ["过滤器/接头状态", "manual", "过滤器或接头是否堵塞。", "清理或更换过滤器、接头，确认水可以正常进入咖啡机。"],
-          ["水路进空气", "manual", "水路是否进空气。", "执行水路排气/预充流程，直到进水连续稳定。"],
-          ["水泵/进水阀", "manual", "水泵是否启动、进水阀是否正常开合。", "检查水泵运转声音、进水阀开合动作和相关连接；异常时安排检修或更换部件。"],
-          ["是否检测到水进入管路", "manual", "水是否正常进入管路。", "检查吸水管、进水管、过滤器和接头，确认管路内是否有连续进水。"]
-        ]
-      },
-      {
-        name: "萃取错误",
-        module: "咖啡机 / 萃取模块",
-        conclusion: "重点查看咖啡豆/粉、萃取参数和设备回执。",
-        checks: [
-          ["咖啡豆/粉余量", "manual", "咖啡豆或咖啡粉是否不足。", "检查咖啡豆/粉余量，补充后重新执行制作。"],
-          ["萃取参数配置", "ok", "已查询当前饮品萃取参数，配置未发现异常。", "核对粉量、水量、萃取时间、压力等参数是否符合配方要求。"],
-          ["咖啡机制作回执", "bad", "咖啡机返回萃取失败回执。", "线上查询咖啡机制作指令回执和失败原因，按回执错误码处理。"]
-        ]
-      },
-      {
-        name: "机械臂/机器人不取餐或无响应",
-        module: "机械臂 / 中控机",
-        conclusion: "先确认咖啡是否制作完成，再看机械臂在线、取餐任务下发和可执行状态。",
-        checks: [
-          ["咖啡是否制作完成", "guide", "请查询订单链路，确认咖啡是否已经制作完成。", "切换到取单号排查，输入取单号查看订单状态、咖啡机制作回执和制作完成时间。"],
-          ["机械臂是否在线", "ok", "机械臂当前在线。", "如果离线，检查控制器、电源、网络连接和本地机械臂服务。"],
-          ["取餐任务是否下发给机械臂", "bad", "取餐任务未成功到达机械臂控制器。", "检查中控机到机械臂控制器的任务下发链路和接口返回。"],
-          ["机械臂是否处于可执行状态", "bad", "已查询机械臂运行状态，当前不允许执行取餐任务。", "线上查询机械臂是否空闲、是否在原点/安全点、是否存在报警或急停状态；异常时先复位或解除阻断状态。"],
-          ["机械臂未回到原点/安全点", "manual", "机械臂当前位置和现场是否有阻挡。", "确认现场无阻挡后执行复位/回原点。"]
-        ]
-      },
-      {
-        name: "咖啡机做完咖啡，不会放到杯托上",
-        module: "咖啡机 / 机械臂 / 中控机",
-        conclusion: "重点查看杯托是否被占用、是否有异物、传感器是否误报、状态是否及时更新，以及上一单状态是否清理。",
-        checks: [
-          ["上一杯没有被取走", "manual", "杯托上是否确实有上一杯咖啡未取走。", "确认杯托上是否有上一杯未取走；取走后重新执行放杯流程。"],
-          ["杯托有异物", "manual", "杯托位置是否有异物阻挡。", "清理杯托位置的异物后，重新执行放杯流程。"],
-          ["杯托到位/占用传感器误报", "bad", "已查询杯托到位/占用传感器状态，当前存在疑似误报。", "线上查询杯托到位和占用传感器上报；如果现场为空但仍上报占用，检查传感器或反馈线路。"],
-          ["上一单状态没有清理", "guide", "请查询上一单订单链路，确认是否存在杯托占用状态残留。", "切换到取单号排查，输入上一单取单号查看订单状态、杯托占用状态和状态清理记录。"]
-        ]
-      },
-      {
-        name: "正常取餐，运营中心显示制作完成未取",
-        module: "订单状态 / 中控机 / 云端",
-        conclusion: "引导通过订单链路查看取餐完成事件和订单状态流转。",
-        checks: [
-          ["根据订单查询", "guide", "请根据订单查询链路，确认取餐完成事件和订单状态是否已更新。", "切换到取单号排查，输入取单号查看取餐完成事件、中控机订单状态回写和云端订单状态。"]
-        ]
-      },
-      {
-        name: "KDS运营中心重启不生效",
-        module: "KDS / 工控机",
-        conclusion: "重点查询 KDS 服务状态。",
-        checks: [
-          ["KDS 服务", "bad", "KDS 进程状态异常。", "查看 KDS 服务状态和最近重启记录。"]
-        ]
-      },
-      {
-        name: "点单屏白屏",
-        module: "点单屏 / 工控机",
-        conclusion: "运营侧重点看应用进程状态和当前版本是否最新。",
-        checks: [
-          ["点单屏应用进程", "bad", "点单屏应用未正常运行或启动后卡死。", "重启点单屏应用进程；仍白屏时查看崩溃日志。"],
-          ["软件版本", "manual", "点单屏软件版本是否需要更新。", "进入运维部署面板，在 KDS 程序中找到对应店铺，执行点单屏软件版本更新，更新完成后重启点单屏应用。"]
-        ]
-      },
-      {
-        name: "菜单屏黑屏",
-        module: "菜单屏 / 屏幕硬件",
-        conclusion: "先排查连接问题，再判断是否需要现场检修。",
-        checks: [
-          ["连接问题", "manual", "电源、HDMI/屏线或信号源连接是否异常。", "检查电源线、适配器、插排、HDMI/屏线和信号源。"],
-          ["疑似硬件故障", "manual", "平台无法直接确认屏幕硬件故障。", "连接检查无异常但仍黑屏时，创建现场检修单。"]
-        ]
-      },
-      {
-        name: "图片不加载",
-        module: "屏幕资源 / 配置",
-        conclusion: "检查图片资源地址和是否配置图片。",
-        checks: [
-          ["图片资源地址", "manual", "图片资源地址是否正确。", "检查图片资源地址是否填写正确、是否能正常访问，以及对应图片是否已上传。"],
-          ["是否配置图片", "manual", "该位置是否已经配置图片。", "检查运营配置中是否已配置图片；未配置时补充图片配置，并确认已应用到对应设备。"]
-        ]
-      },
-      {
-        name: "屏幕图片被拉长，渲染不正常",
-        module: "屏幕连接 / 分辨率识别",
-        conclusion: "开发总结指向视频数据线松动导致分辨率识别异常。",
-        checks: [
-          ["视频数据线连接状态", "manual", "视频数据线是否松动或接触不良。", "重新插好 HDMI/视频数据线，确认连接稳定。"],
-          ["屏幕分辨率识别状态", "bad", "识别分辨率与实际屏幕不一致。", "设置为当前屏幕对应的正确分辨率，保存后重启显示服务或设备。"]
-        ]
-      },
-      {
-        name: "舱门不升降",
-        module: "舱门 / 门控 / 传感器",
-        conclusion: "重点排查线路、螺丝松动、异物和传感器。",
-        checks: [
-          ["线路连接状态", "manual", "控制线、反馈线或接线端子是否松动。", "检查舱门控制线、反馈线和接线端子。"],
-          ["舱门螺丝松动", "manual", "固定螺丝或结构件是否松动。", "现场紧固舱门螺丝和结构件。"],
-          ["舱门处有异物", "manual", "是否有异物阻挡。", "如果有异物，清理舱门轨道、门缝和升降路径。"],
-          ["传感器", "manual", "限位或到位传感器是否异常。", "检查上/下限位传感器、安装位置和反馈线。"]
-        ]
-      },
-      {
-        name: "灯光电源不生效",
-        module: "灯光 / 电源 / 门控",
-        conclusion: "按机器状态、指令下发、中控机执行、PLC/继电器输出和现场灯具链路排查。",
-        checks: [
-          ["机器状态是否允许控制灯光", "bad", "已查询当前机器状态，当前机器状态值不是 4，不满足灯光电源控制条件。", "线上查询机器状态值是否为 4；不是 4 时，先处理机器状态异常，再重新下发灯光控制。"],
-          ["灯光控制指令是否下发", "ok", "云端已生成灯光电源控制指令，并下发到中控机。", "若未下发，检查运营中心操作记录、云端控制接口返回和指令下发记录。"],
-          ["中控机是否执行灯光控制", "bad", "中控机收到灯光控制指令后未完成本地执行。", "线上查询中控机指令接收、任务执行和本地返回结果。"],
-          ["PLC/继电器输出状态", "bad", "已查询 PLC/继电器输出状态，当前未确认控制输出成功。", "线上查询 PLC 指令执行结果和继电器输出状态；无输出时检查 PLC 通讯和控制程序。"],
-          ["灯光电源连接状态", "manual", "电源线、插头或接线端子是否松动。", "检查灯光电源线、插头和接线端子。"],
-          ["灯具状态", "manual", "灯具本体是否损坏。", "电源和控制正常但仍不亮时，安排现场检查灯具。"]
-        ]
-      },
-      {
-        name: "自动开店失败",
-        module: "云端 / 中控机 / 咖啡机 / 机械臂",
-        conclusion: "当前自动开店主要受咖啡机和机械臂状态影响。",
-        checks: [
-          ["开店计划是否触发", "ok", "当前门店开店计划已按时间触发。", "若未触发，检查营业时间、节假日配置和计划任务记录。"],
-          ["中控机是否执行开店", "bad", "中控机收到开店指令后未完成本地执行。", "检查中控机本地服务、任务队列和执行程序。"],
-          ["咖啡机在线/故障状态", "bad", "咖啡机在线但存在阻断开店的故障。", "查看咖啡机故障码并处理阻断项。"],
-          ["机械臂在线/故障状态", "ok", "机械臂在线，未查询到阻断开店的故障。", "若异常，检查机械臂控制器、本地服务、急停/报警状态。"]
-        ]
-      },
-      {
-        name: "提前出奶",
-        module: "咖啡机 / 配方 / 制作流程",
-        conclusion: "已有明确解决方案，按既有方案联系开发执行脚本。",
-        checks: [
-          ["执行既有解决脚本", "todo", "该问题已有明确解决方案。", "联系开发按已有解决方案执行脚本，执行完成后重新验证出奶时机是否正常。"]
-        ]
-      },
-      {
-        name: "洗过机，又弹要求洗机",
-        module: "咖啡机 / 清洗状态",
-        conclusion: "重点查看清洗是否完成、清洗方式是否一致。",
-        checks: [
-          ["咖啡机清洗完成状态", "bad", "已查询咖啡机清洗状态，当前未确认清洗完成。", "线上查询咖啡机清洗流程是否执行完成；未完成时重新执行完整清洗流程。"],
-          ["清洗方式是否一致", "bad", "已查询系统要求的清洗方式和实际完成的清洗方式，当前不一致。", "线上查询系统设置的清洗方式和咖啡机实际完成的清洗方式；不一致时按要求的清洗方式重新执行。"]
-        ]
-      },
-      {
-        name: "运营中心操作闭店，没有闭店成功",
-        module: "运营中心 / 云端 / 中控机",
-        conclusion: "重点查看运营操作是否生效、闭店指令是否下发、中控机是否执行，以及门店状态是否完成变更。",
-        checks: [
-          ["运营中心闭店操作记录", "ok", "已查询到运营中心闭店操作记录。", "线上查询操作人、操作时间、目标门店和接口返回结果；没有操作记录时重新发起闭店。"],
-          ["云端闭店指令下发状态", "bad", "已查询云端闭店指令，当前闭店指令下发失败。", "线上查询云端闭店接口返回、任务记录和消息下发记录；失败时按接口错误原因处理。"],
-          ["中控机闭店执行状态", "bad", "已查询中控机闭店执行记录，当前未完成闭店执行。", "线上查询中控机是否收到闭店指令、是否执行闭店流程、是否返回执行结果。"],
-          ["未完成订单状态", "ok", "当前未查询到阻断闭店的未完成订单。", "线上查询是否存在待制作、制作中、待取餐或异常未处理订单；存在时先处理订单再闭店。"],
-          ["门店营业状态", "bad", "已查询门店营业状态，当前仍未变更为闭店状态。", "线上刷新门店营业状态；如果闭店链路已完成但状态未更新，检查状态同步任务和缓存。"]
-        ]
-      },
-      {
-        name: "压盖时杯子频繁打翻",
-        module: "压盖机构 / 杯托 / 机械臂",
-        conclusion: "优先排查落盖位置偏差与压盖同轴度，再校准机械臂 XY 轴对齐。",
-        checks: [
-          ["落盖位置偏差", "manual", "落盖位置是否偏离杯口中心。", "先校准落盖工位，确保落盖位置与压盖工位同轴，避免杯子压盖瞬间受力不均被带倒。"],
-          ["压盖同轴度", "manual", "压盖下压中心是否与杯口中心同轴。", "检查压盖工位和落盖工位是否同轴；不同轴时先调整工位位置，再重新测试压盖。"],
-          ["机械臂 XY 轴对齐", "manual", "机械臂放杯位置是否与落盖/压盖工位对齐。", "在落盖工位校准完成后，重新校准机械臂 XY 轴对齐，确保杯子放置中心与压盖中心一致。"]
-        ]
-      },
-      {
-        name: "压盖不紧",
-        module: "机械臂 / 压盖机构 / 杯盖",
-        conclusion: "按 XY 轴对齐、杯子/盖子规格和下压动作参数排查。",
-        checks: [
-          ["XY 轴是否对齐", "manual", "盖子与机械臂是否同轴。", "校准 XY 轴对齐；如果盖子与机械臂不同轴，仅调整 Z 轴无法保证受力均匀，容易出现单边压不紧。"],
-          ["杯子/盖子规格", "manual", "杯口是否变形、盖子规格是否匹配。", "更换标准杯子和标准杯盖后重新测试，排除杯口变形或盖子规格不符导致的压合间隙异常。"],
-          ["下压动作参数", "manual", "Z 轴下压速度或压合动作是否导致盖子回弹。", "降低 Z 轴下压速度，或新增前压后压分步压合动作，减少冲击力导致的盖子回弹。"]
-        ]
-      },
-      {
-        name: "机械臂频繁压停",
-        module: "机械臂 / 点位 / 现场环境",
-        conclusion: "按点位偏差、行程过压和动作单一三个方向排查。",
-        checks: [
-          ["点位偏差", "manual", "XY 轴不同轴或落盖位置偏移。", "重新校准落盖位置与压盖点位。"],
-          ["行程过压", "manual", "Z 轴下压行程过深，可能触发过载保护。", "回调 Z 轴终点，以盖子恰好盖紧为标准。"],
-          ["动作单一", "manual", "单次下压冲击力过大。", "新增前压后压分步动作，降低瞬间负载。"]
-        ]
-      },
-      {
-        name: "夹杯不准",
-        module: "机械臂 / 夹具 / 杯托",
-        conclusion: "优先重标 TCP，再检查夹爪、零点和台面补偿。",
-        checks: [
-          ["TCP 标定", "manual", "机械臂 TCP 是否偏移。", "优先重新标定 TCP，确认夹爪中心与杯子中心对齐。"],
-          ["夹爪松动/胶垫磨损", "manual", "夹爪是否松动、胶垫是否磨损。", "检查夹爪固定状态和胶垫磨损情况；松动时紧固，磨损时更换胶垫。"],
-          ["零点偏移", "manual", "机械臂零点是否轻微偏移。", "检查机械臂零点位置；如存在轻微偏移，重新校准零点。"],
-          ["用户坐标补偿", "manual", "台面不平是否导致夹杯位置偏差。", "台面不平时开启用户坐标补偿，并重新验证夹杯位置。"]
-        ]
-      },
-      {
-        name: "机械臂抖动、速度不稳",
-        module: "机械臂 / 运动参数 / 机构",
-        conclusion: "按加速度参数、关节螺丝和供电波动排查。",
-        checks: [
-          ["加速度参数", "manual", "机械臂加速度参数是否过高。", "降低加速度参数，观察机械臂运行是否恢复平稳。"],
-          ["关节螺丝", "manual", "机械臂关节螺丝是否松动。", "检查并紧固机械臂关节螺丝。"],
-          ["供电是否波动", "manual", "机械臂供电是否存在波动。", "检查机械臂供电电压、电源线和电源模块，确认供电稳定。"]
-        ]
-      }
-    ];
-
-    const stores = [
-      { id: "S001", name: "上海静安大悦城店", controllerId: "C1001", deviceId: "D1001" },
-      { id: "S002", name: "上海虹桥枢纽店", controllerId: "C1002", deviceId: "D1002" },
-      { id: "S003", name: "杭州西湖银泰店", controllerId: "C1003", deviceId: "D1003" },
-      { id: "S004", name: "南京新街口店", controllerId: "C1004", deviceId: "D1004" },
-      { id: "S005", name: "苏州中心店", controllerId: "C1005", deviceId: "D1005" }
-    ];
-
-    let mode = "order";
-    let selectedIssue = null;
-    let selectedStore = stores[0];
-
-    const resultArea = document.getElementById("resultArea");
-    const querySection = document.getElementById("querySection");
-    const queryToggleBtn = document.getElementById("queryToggleBtn");
-    const querySummary = document.getElementById("querySummary");
-    const storeField = document.getElementById("storeField");
-    const storeInput = document.getElementById("storeInput");
-    const storeMenu = document.getElementById("storeMenu");
-    const orderField = document.getElementById("orderField");
-    const issueField = document.getElementById("issueField");
-    const orderInput = document.getElementById("orderInput");
-    const issueInput = document.getElementById("issueInput");
-    const issueTimeRangeInput = document.getElementById("issueTimeRangeInput");
-    const issueDaySwitch = document.getElementById("issueDaySwitch");
-    const issueCategoryBar = document.getElementById("issueCategoryBar");
-    const issueList = document.getElementById("issueList");
-    const orderError = document.getElementById("orderError");
-    const issueError = document.getElementById("issueError");
-    const savedResults = {
-      order: null,
-      issue: null
-    };
-    let confirmedIssueStartTime = "";
-    let confirmedIssueEndTime = "";
-    let selectedIssueDay = "today";
-    let draftIssueStartTime = "00:00";
-    let draftIssueEndTime = "00:00";
-    let selectedIssueCategory = "全部";
-    const issueCategories = ["全部", "咖啡机", "制冰机", "机械臂", "屏幕/KDS", "舱门灯光", "运营中心"];
-    const issueTimeRangeLimitMs = 2 * 24 * 60 * 60 * 1000;
-
-    function statusPill(state) {
-      if (state === "ok") return '<span class="pill green">正常</span>';
-      if (state === "bad") return '<span class="pill red">异常</span>';
-      if (state === "manual") return '<span class="pill gray">请人工核查</span>';
-      if (state === "guide") return '<span class="pill amber">需查询订单</span>';
-      if (state === "todo") return '<span class="pill amber">联系开发</span>';
-      return '<span class="pill amber">待处理</span>';
-    }
-
-    function escapeHtml(value) {
-      return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function getSelectedStore() {
-      if (selectedStore) return selectedStore;
-      const keyword = storeInput.value.trim().toLowerCase();
-      const matched = stores.find(store => `${store.name} ${store.id}`.toLowerCase().includes(keyword));
-      selectedStore = matched || stores[0];
-      storeInput.value = selectedStore.name;
-      renderStoreOptions();
-      return selectedStore;
-    }
-
-    function getFilteredStores(showAll = false) {
-      const keyword = storeInput.value.trim().toLowerCase();
-      if (showAll || !keyword) return stores;
-      return stores.filter(store => `${store.name} ${store.id}`.toLowerCase().includes(keyword));
-    }
-
-    function renderStoreOptions(showAll = false) {
-      const list = getFilteredStores(showAll);
-      storeMenu.innerHTML = list.length ? list.map(store => `
-        <button class="select-option ${selectedStore && selectedStore.id === store.id ? "active" : ""}" type="button" data-store-id="${store.id}">
-          ${escapeHtml(store.name)}
-        </button>
-      `).join("") : '<div class="empty-option">未匹配到门店</div>';
-      storeMenu.querySelectorAll(".select-option").forEach(option => {
-        option.addEventListener("click", () => {
-          selectedStore = stores.find(store => store.id === option.dataset.storeId);
-          storeInput.value = selectedStore.name;
-          storeField.classList.remove("open");
-          savedResults.order = null;
-          savedResults.issue = null;
-          renderStoreOptions();
-          renderSavedResult();
-        });
-      });
-    }
-
-    function openStoreMenu() {
-      renderStoreOptions(true);
-      storeField.classList.add("open");
-    }
-
-    function closeStoreMenu() {
-      storeField.classList.remove("open");
-      if (!selectedStore) {
-        getSelectedStore();
-      }
-    }
-
-    function toDatetimeLocal(date) {
-      const pad = value => String(value).padStart(2, "0");
-      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-    }
-
-    function formatHm(date) {
-      const pad = value => String(value).padStart(2, "0");
-      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-    }
-
-    function hmToMinutes(hm) {
-      const [hour, minute] = hm.split(":").map(Number);
-      return hour * 60 + minute;
-    }
-
-    function minutesToHm(totalMinutes) {
-      const safeMinutes = Math.max(0, Math.min(1439, Number(totalMinutes)));
-      const hour = Math.floor(safeMinutes / 60);
-      const minute = safeMinutes % 60;
-      return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-    }
-
-    function nearestStepMinute(totalMinutes, mode = "floor") {
-      const safeMinutes = Math.max(0, Math.min(1439, Number(totalMinutes)));
-      const value = mode === "ceil" ? Math.ceil(safeMinutes / 5) * 5 : Math.floor(safeMinutes / 5) * 5;
-      return Math.max(0, Math.min(1439, value));
-    }
-
-    function buildTimeOptions(maxMinute) {
-      const max = nearestStepMinute(maxMinute);
-      const options = [];
-      for (let minute = 0; minute <= max; minute += 5) {
-        options.push(minutesToHm(minute));
-      }
-      return options.length ? options : ["00:00"];
-    }
-
-    function parseIssueTime(value) {
-      if (!value) return new Date(Date.now() - 30 * 60 * 1000);
-      const [datePart, timePart] = value.split("T");
-      const [year, month, day] = datePart.split("-").map(Number);
-      const [hour, minute] = timePart.split(":").map(Number);
-      return new Date(year, month - 1, day, hour, minute);
-    }
-
-    function formatIssueTime(value) {
-      if (!value) return "最近半小时";
-      const [datePart, timePart] = value.split("T");
-      const [year, month, day] = datePart.split("-");
-      return `${year}年${month}月${day}日 ${timePart}`;
-    }
-
-    function formatIssueTimeRange(start, end) {
-      return `${formatIssueTime(start)} - ${formatIssueTime(end)}`;
-    }
-
-    function getDayDate(day) {
-      const date = new Date();
-      if (day === "yesterday") date.setDate(date.getDate() - 1);
-      date.setHours(0, 0, 0, 0);
-      return date;
-    }
-
-    function getIssueDayBounds(day) {
-      const start = getDayDate(day);
-      const end = new Date(start);
-      if (day === "today") {
-        end.setTime(Date.now());
-      } else {
-        end.setHours(23, 59, 0, 0);
-      }
-      return { start, end };
-    }
-
-    function getTodayRecentRange(hours = 2) {
-      const end = new Date();
-      const start = new Date(end.getTime() - hours * 60 * 60 * 1000);
-      const todayStart = getDayDate("today");
-      if (start < todayStart) start.setTime(todayStart.getTime());
-      return { start, end };
-    }
-
-    function buildIssueDate(day, hm) {
-      const [hour, minute] = hm.split(":").map(Number);
-      const date = getDayDate(day);
-      date.setHours(hour, minute, 0, 0);
-      return date;
-    }
-
-    function getIssueMaxMinute(day) {
-      if (day === "today") {
-        const now = new Date();
-        return now.getHours() * 60 + now.getMinutes();
-      }
-      return 1439;
-    }
-
-    function getIssueMinDate() {
-      return new Date(Date.now() - issueTimeRangeLimitMs);
-    }
-
-    function getIssueMaxDate() {
-      return new Date();
-    }
-
-    function clampIssueDate(date) {
-      const minDate = getIssueMinDate();
-      const maxDate = getIssueMaxDate();
-      if (date < minDate) return minDate;
-      if (date > maxDate) return maxDate;
-      return date;
-    }
-
-    function setIssueTimeRange(startDate, endDate) {
-      const start = clampIssueDate(startDate);
-      const end = clampIssueDate(endDate);
-      const safeStart = start <= end ? start : end;
-      const safeEnd = start <= end ? end : start;
-      const todayBounds = getIssueDayBounds("today");
-      const todayStart = todayBounds.start.getTime();
-      const tomorrowStart = todayStart + 24 * 60 * 60 * 1000;
-      selectedIssueDay = safeStart.getTime() >= todayStart && safeEnd.getTime() < tomorrowStart ? "today" : "yesterday";
-      confirmedIssueStartTime = toDatetimeLocal(safeStart);
-      confirmedIssueEndTime = toDatetimeLocal(safeEnd);
-      issueTimeRangeInput.value = `${formatHm(safeStart)} - ${formatHm(safeEnd)}`;
-      renderIssueDaySwitch();
-    }
-
-    function openTimePicker() {
-      if (window.openVantTimePicker) {
-        window.openVantTimePicker({
-          start: confirmedIssueStartTime ? parseIssueTime(confirmedIssueStartTime) : null,
-          end: confirmedIssueEndTime ? parseIssueTime(confirmedIssueEndTime) : null,
-          day: selectedIssueDay
-        });
-      }
-    }
-
-    function renderIssueDaySwitch() {
-      issueDaySwitch.querySelectorAll(".day-btn").forEach(button => {
-        button.classList.toggle("active", button.dataset.day === selectedIssueDay);
-      });
-    }
-
-    function setMode(nextMode) {
-      mode = nextMode;
-      document.querySelectorAll(".mode-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.mode === mode);
-      });
-      orderField.classList.toggle("hidden", mode !== "order");
-      issueField.classList.toggle("hidden", mode !== "issue");
-      clearFieldError(orderField);
-      clearFieldError(issueField);
-      renderSavedResult();
-    }
-
-    function clearFieldError(field) {
-      field.classList.remove("error");
-    }
-
-    function showFieldError(field, message) {
-      field.classList.add("error");
-      const box = field === orderField ? orderError : issueError;
-      if (box) box.textContent = message;
-    }
-
-    function renderEmptyResult(message) {
-      resultArea.innerHTML = `<div class="result-empty">${message}</div>`;
-    }
-
-    function renderSavedResult() {
-      const saved = savedResults[mode];
-      if (saved) {
-        resultArea.innerHTML = saved.html;
-        return;
-      }
-      renderEmptyResult(mode === "order"
-        ? "请输入取单号后开始排查，系统会展示订单链路和状态流转。"
-        : "请输入或选择故障现象后开始排查，系统会展示对应的自动排查结果。");
-    }
-
-    function getQuerySummaryText() {
-      const store = getSelectedStore();
-      if (mode === "order") {
-        const orderNo = orderInput.value.trim();
-        return `门店：${store.name}；排查方式：取单号；取单号：${orderNo || "未输入"}`;
-      }
-      return `门店：${store.name}；排查方式：故障现象；故障现象：${selectedIssue ? `${getIssueCode(selectedIssue)} ${selectedIssue.name}` : "未选择"}`;
-    }
-
-    function setQueryCollapsed(collapsed) {
-      querySection.classList.toggle("collapsed", collapsed);
-      queryToggleBtn.textContent = collapsed ? "展开" : "收起";
-      if (collapsed) {
-        querySummary.textContent = getQuerySummaryText();
-      }
-    }
-
-    function scrollToPageTop() {
-      if (document.activeElement && document.activeElement.blur) {
-        document.activeElement.blur();
-      }
-      window.setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }, 80);
-    }
-
-    function getIssueCategory(issue) {
-      const text = `${issue.name} ${issue.module}`;
-      if (text.includes("运营中心") || text.includes("订单状态") || text.includes("自动开店") || text.includes("闭店")) return "运营中心";
-      if (text.includes("制冰机")) return "制冰机";
-      if (text.includes("机械臂") || text.includes("机器人")) return "机械臂";
-      if (text.includes("屏") || text.includes("KDS")) return "屏幕/KDS";
-      if (text.includes("舱门") || text.includes("灯光")) return "舱门灯光";
-      if (text.includes("咖啡机") || text.includes("萃取") || text.includes("洗机") || text.includes("出奶")) return "咖啡机";
-      return "运营中心";
-    }
-
-    function getIssueCode(issue) {
-      const index = issues.findIndex(item => item.name === issue.name);
-      return `故障${String(index + 1).padStart(3, "0")}`;
-    }
-
-    function renderIssueCategories() {
-      issueCategoryBar.innerHTML = issueCategories.map(category => `
-        <button class="category-btn ${category === selectedIssueCategory ? "active" : ""}" type="button" data-category="${category}">
-          ${category}
-        </button>
-      `).join("");
-      issueCategoryBar.querySelectorAll(".category-btn").forEach(button => {
-        button.addEventListener("click", () => {
-          selectedIssueCategory = button.dataset.category;
-          if (selectedIssue && selectedIssueCategory !== "全部" && getIssueCategory(selectedIssue) !== selectedIssueCategory) {
-            selectedIssue = null;
-          }
-          renderIssueCategories();
-          renderIssueList();
-        });
-      });
-    }
-
-    function getFilteredIssues() {
-      const text = issueInput.value.trim().toLowerCase();
-      return issues.filter(item => {
-        const matchedCategory = selectedIssueCategory === "全部" || getIssueCategory(item) === selectedIssueCategory;
-        const matchedText = !text || `${item.name} ${item.module} ${item.conclusion}`.toLowerCase().includes(text);
-        return matchedCategory && matchedText;
-      });
-    }
-
-    function renderIssueList() {
-      const list = getFilteredIssues();
-      issueList.innerHTML = list.length ? list.map(item => `
-        <button class="issue-card ${selectedIssue && selectedIssue.name === item.name ? "active" : ""}" type="button" data-name="${item.name}">
-          <div class="issue-card-name"><span class="issue-code">${getIssueCode(item)}</span>${item.name}</div>
-        </button>
-      `).join("") : '<div class="empty-option">未匹配到故障现象</div>';
-      issueList.querySelectorAll(".issue-card").forEach(card => {
-        card.addEventListener("click", () => {
-          selectedIssue = issues.find(item => item.name === card.dataset.name);
-          clearFieldError(issueField);
-          renderIssueList();
-        });
-      });
-    }
-
-    function renderOrderResult(orderNo, store) {
-      const steps = [
-        {
-          time: "10:31:00",
-          state: "ok",
-          title: "C 端 -> 云端",
-          desc: `点单屏提交订单 ${orderNo}。`,
-          kv: [["门店", `${store.name}（${store.id}）`], ["订单记录", "新增订单，状态=待支付/待确认"], ["关键字段", "order_no、store_id、device_id、sku_list"]],
-          solution: "订单已正常创建，无需处理，继续查看后续支付和制作链路。"
-        },
-        {
-          time: "10:31:02",
-          state: "ok",
-          title: "云端推进订单状态",
-          desc: "支付成功后，订单状态更新并准备下发。",
-          kv: [["状态变化", "待支付 -> 已支付/待制作"], ["关键字段", "pay_status=success、order_status=paid_wait_make"]],
-          solution: "支付和订单状态推进正常，无需处理，继续查看订单下发链路。"
-        },
-        {
-          time: "10:31:03",
-          state: "ok",
-          title: "云端 -> 中控机 MQTT",
-          desc: "云端发布订单制作消息，中控机订阅并接收。",
-          kv: [["Topic", `store/${store.id}/controller/${store.controllerId}/order/create`], ["状态变化", "待制作 -> 已下发"]],
-          solution: "消息已正常下发，无需处理；如后续未接单，再检查中控机订阅和本地服务。",
-          message: `{
-  "msgType": "ORDER_CREATE",
-  "orderNo": "${orderNo}",
-  "storeId": "${store.id}",
-  "controllerId": "${store.controllerId}",
-  "source": "order_screen",
-  "items": [{"sku": "latte_ice", "qty": 1}],
-  "payStatus": "success"
-}`
-        },
-        {
-          time: "10:31:04",
-          state: "ok",
-          title: "中控机接收订单",
-          desc: "中控机收到订单消息，写入本地订单和本地任务队列。",
-          kv: [["本地记录", "本地订单新增；本地任务状态=待制作"], ["回写云端", "接单 ACK=成功"]],
-          solution: "中控机接单正常，无需处理，继续查看 KDS 和设备制作链路。"
-        },
-        {
-          time: "10:31:05",
-          state: "ok",
-          title: "中控机 -> KDS",
-          desc: "中控机把订单同步到 KDS，用于展示或推进制作状态。",
-          kv: [["KDS记录", "新增制作任务，状态=待制作"], ["关键字段", "order_no、drink_name、cup_no、task_status"]],
-          solution: "KDS 同步正常，无需处理；如 KDS 不展示订单，再检查 KDS 服务和订单同步记录。"
-        },
-        {
-          time: "10:31:20",
-          state: "ok",
-          title: "中控机 -> 咖啡机",
-          desc: "中控机下发制作指令，咖啡机接收。",
-          kv: [["设备记录", "咖啡机指令记录新增"], ["设备回执", "已接收制作指令"]],
-          solution: "咖啡机已接收制作指令，无需处理，继续查看制作完成回执。"
-        },
-        {
-          time: "10:32:08",
-          state: "ok",
-          title: "咖啡机 -> 中控机",
-          desc: "咖啡机回传制作完成。",
-          kv: [["状态变化", "制作中 -> 制作完成/待取餐"], ["关键字段", "make_status=done、order_status=wait_pickup"]],
-          solution: "咖啡制作已完成，无需处理，继续查看取餐联动和机械臂链路。"
-        },
-        {
-          time: "10:32:10",
-          state: "ok",
-          title: "中控机 -> PLC/舱门",
-          desc: "中控机触发取餐前联动动作，例如舱门、灯光或取餐口准备。",
-          kv: [["设备记录", "PLC 指令记录新增"], ["设备回执", "PLC 已执行取餐准备动作"]],
-          solution: "取餐前联动正常，无需处理，继续查看机械臂取餐任务。"
-        },
-        {
-          time: "10:32:21",
-          state: "bad",
-          title: "中控机 -> 机械臂",
-          desc: "取餐任务下发后，机械臂未完成取餐。",
-          kv: [["状态变化", "待取餐 -> 取餐失败"], ["异常字段", "robot_status=not_arrived_safe_point"]],
-          solution: "优先检查机械臂是否在线、是否在原点/安全点、是否存在报警或急停；确认现场无阻挡后执行复位/回原点，再重试取餐任务。",
-          message: `{
-  "msgType": "ROBOT_PICKUP",
-  "orderNo": "${orderNo}",
-  "taskId": "RB-${orderNo}",
-  "fromPoint": "coffee_output",
-  "toPoint": "pickup_cabinet"
-}`
-        },
-        {
-          time: "10:33:00",
-          state: "warn",
-          title: "中控机 -> 云端回写",
-          desc: "中控机把取餐失败结果回写到云端，订单进入待处理状态。",
-          kv: [["状态变化", "待取餐 -> 取餐失败"], ["异常记录", "新增机械臂取餐失败记录"]],
-          solution: "根据机械臂异常处理结果更新订单；如果现场已处理完成，可重新触发取餐或按运营流程转人工处理。"
-        }
-      ];
-      const html = `
-        <div class="summary">
-          <div class="summary-main">
-            <div class="summary-title">
-              <span>订单 ${orderNo}</span>
-              <span class="pill red">取餐失败</span>
-            </div>
-            <div class="summary-text">${store.name}（${store.id}）：发现 1 个异常节点，异常发生在机械臂取餐环节，取餐任务下发后机械臂未完成取餐。</div>
-          </div>
-        </div>
-        <div class="detail-title">链路明细</div>
-        <div class="timeline">
-          ${steps.map(step => `
-            <div class="step">
-              <div class="step-time">${step.time}</div>
-              <div>
-                <div class="step-title"><span>${step.title}</span>${statusPill(step.state)}</div>
-                <div class="step-desc">${step.desc}</div>
-                ${step.kv.map(([key, value]) => `
-                  <div class="kv"><div class="kv-key">${key}</div><div>${value}</div></div>
-                `).join("")}
-                ${step.message ? `<div class="message">${step.message}</div>` : ""}
-                <div class="solution"><b>处理方式：</b>${step.solution}</div>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      `;
-      savedResults.order = { html };
-      if (mode === "order") {
-        resultArea.innerHTML = html;
-      }
-    }
-
-    function renderIssueResult(issue, timeRange, store) {
-      const totalCount = issue.checks.length;
-      const badCount = issue.checks.filter(([, state]) => state === "bad").length;
-      const manualCount = issue.checks.filter(([, state]) => state === "manual").length;
-      const guideCount = issue.checks.filter(([, state]) => state === "guide").length;
-      const resultState = badCount > 0 ? "bad" : manualCount > 0 ? "manual" : guideCount > 0 ? "guide" : "ok";
-      const resultText = badCount > 0
-        ? `共 ${totalCount} 个检查项，发现 ${badCount} 项异常${manualCount > 0 ? `，${manualCount} 项需要人工核查` : ""}${guideCount > 0 ? `，${guideCount} 项需查询订单` : ""}。`
-        : manualCount > 0
-          ? `共 ${totalCount} 个检查项，${manualCount} 项需要人工核查${guideCount > 0 ? `，${guideCount} 项需查询订单` : ""}。`
-          : guideCount > 0
-            ? `共 ${totalCount} 个检查项，${guideCount} 项需查询订单。`
-            : `共 ${totalCount} 个检查项，未发现异常。`;
-      const html = `
-        <div class="summary">
-          <div class="summary-main">
-            <div class="summary-title">
-              <span><span class="issue-code">${getIssueCode(issue)}</span>${issue.name}</span>
-              ${statusPill(resultState)}
-            </div>
-            <div class="summary-text">${store.name}（${store.id}）：${resultText}</div>
-          </div>
-        </div>
-        <div class="detail-title">逐项检查</div>
-        <div class="result-list">
-          ${issue.checks.map(([name, state, desc, solution], index) => `
-            <div class="result-card">
-              <div class="result-top">
-                <div class="result-title">
-                  <span class="result-index">${index + 1}</span>
-                  <div class="result-name">${name}</div>
-                </div>
-                ${statusPill(state)}
-              </div>
-              <div class="result-desc">${desc}</div>
-              <div class="solution"><b>处理方式：</b>${solution}</div>
-            </div>
-          `).join("")}
-        </div>
-      `;
-      savedResults.issue = { html };
-      if (mode === "issue") {
-        resultArea.innerHTML = html;
-      }
-    }
-
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        setQueryCollapsed(false);
-        setMode(btn.dataset.mode);
-      });
-    });
-
-    queryToggleBtn.addEventListener("click", () => {
-      setQueryCollapsed(!querySection.classList.contains("collapsed"));
-    });
-
-    storeInput.addEventListener("focus", () => {
-      setQueryCollapsed(false);
-      storeInput.select();
-      openStoreMenu();
-    });
-
-    storeInput.addEventListener("click", () => {
-      setQueryCollapsed(false);
-      openStoreMenu();
-    });
-
-    storeInput.addEventListener("input", () => {
-      setQueryCollapsed(false);
-      selectedStore = null;
-      savedResults.order = null;
-      savedResults.issue = null;
-      renderStoreOptions();
-      storeField.classList.add("open");
-      renderSavedResult();
-    });
-
-    document.addEventListener("click", event => {
-      if (!storeField.contains(event.target)) {
-        closeStoreMenu();
-      }
-    });
-
-    issueInput.addEventListener("input", () => {
-      setQueryCollapsed(false);
-      const keyword = issueInput.value.trim().toLowerCase();
-      if (selectedIssue && !`${selectedIssue.name} ${selectedIssue.module}`.toLowerCase().includes(keyword)) {
-        selectedIssue = null;
-      }
-      renderIssueList();
-      clearFieldError(issueField);
-    });
-
-    orderInput.addEventListener("input", () => {
-      setQueryCollapsed(false);
-      clearFieldError(orderField);
-    });
-
-    issueDaySwitch.querySelectorAll(".day-btn").forEach(button => {
-      button.addEventListener("click", () => {
-        selectedIssueDay = button.dataset.day;
-        const bounds = getIssueDayBounds(selectedIssueDay);
-        if (selectedIssueDay === "today") {
-          const range = getTodayRecentRange(2);
-          setIssueTimeRange(range.start, range.end);
-        } else {
-          setIssueTimeRange(bounds.start, bounds.end);
-        }
-      });
-    });
-
-    issueTimeRangeInput.addEventListener("click", () => openTimePicker());
-    issueTimeRangeInput.addEventListener("focus", () => {
-      issueTimeRangeInput.blur();
-      openTimePicker();
-    });
-
-    document.getElementById("searchBtn").addEventListener("click", () => {
-      if (mode === "order") {
-        const orderNo = orderInput.value.trim();
-        if (!orderNo) {
-          showFieldError(orderField, "请输入取单号");
-          orderInput.focus();
-          return;
-        }
-        clearFieldError(orderField);
-        renderOrderResult(orderNo, getSelectedStore());
-        setQueryCollapsed(true);
-        scrollToPageTop();
-        return;
-      }
-      const issue = selectedIssue;
-      if (!issue) {
-        showFieldError(issueField, "请选择故障现象");
-        issueInput.focus();
-        return;
-      }
-      selectedIssue = issue;
-      clearFieldError(issueField);
-      renderIssueResult(issue, { start: confirmedIssueStartTime, end: confirmedIssueEndTime }, getSelectedStore());
-      setQueryCollapsed(true);
-      scrollToPageTop();
-    });
-
-    if (window.Vue && window.vant) {
-      Vue.use(vant);
-      new Vue({
-        el: "#vantTimePickerApp",
-        data() {
-          return {
-            show: false,
-            draftStartTime: "00:00",
-            draftEndTime: "00:00",
-            timeColumns: [[], []]
-          };
-        },
-        computed: {
-          pickerTitle() {
-            return "选择时间范围";
-          },
-          rangeText() {
-            return `${this.draftStartTime} - ${this.draftEndTime}`;
-          }
-        },
-        methods: {
-          confirm() {
-            this.show = false;
-            const start = buildIssueDate(selectedIssueDay, this.draftStartTime);
-            const end = buildIssueDate(selectedIssueDay, this.draftEndTime);
-            setIssueTimeRange(start, end);
-          },
-          onPickerChange(picker, values) {
-            const startValue = typeof values[0] === "string" ? values[0] : values[0].text;
-            const endValue = typeof values[1] === "string" ? values[1] : values[1].text;
-            this.draftStartTime = startValue;
-            this.draftEndTime = endValue;
-          }
-        },
-        mounted() {
-          window.openVantTimePicker = config => {
-            const fallback = getTodayRecentRange(2);
-            const startDate = config.start || fallback.start;
-            const endDate = config.end || fallback.end;
-            const maxMinute = getIssueMaxMinute(config.day || selectedIssueDay);
-            const options = buildTimeOptions(maxMinute);
-            this.timeColumns = [
-              { values: options },
-              { values: options }
-            ];
-            const startMinute = Math.min(nearestStepMinute(hmToMinutes(formatHm(startDate))), nearestStepMinute(maxMinute));
-            const endMinute = Math.min(nearestStepMinute(hmToMinutes(formatHm(endDate))), nearestStepMinute(maxMinute));
-            this.draftStartTime = minutesToHm(startMinute);
-            this.draftEndTime = minutesToHm(endMinute);
-            this.show = true;
-            this.$nextTick(() => {
-              const picker = this.$refs.timePicker;
-              if (picker && picker.setIndexes) {
-                picker.setIndexes([
-                  Math.max(0, options.indexOf(this.draftStartTime)),
-                  Math.max(0, options.indexOf(this.draftEndTime))
-                ]);
-              }
-            });
-          };
-        }
-      });
-    }
-
-    const initialIssueRange = getTodayRecentRange(2);
-    storeInput.value = selectedStore.name;
-    renderStoreOptions();
-    setIssueTimeRange(initialIssueRange.start, initialIssueRange.end);
-    renderIssueCategories();
-    renderIssueList();
-    renderSavedResult();
-  </script>
+  <script src="ops-diagnosis-mobile-h5.js"></script>
 </body>
 </html>
